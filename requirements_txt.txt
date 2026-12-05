@@ -1,0 +1,5 @@
+fastapi
+uvicorn
+edge-tts
+python-multipart
+yt-dlp

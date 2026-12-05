@@ -1,0 +1,3538 @@
+<!DOCTYPE html>
+<html lang="my" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f1419" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>galaxyteam51 — AI Studio Pro v2.3</title>
+  <script>
+    window.openWelcomeLauncher = function () {
+      const overlay = document.getElementById('welcomeModeOverlay');
+      if (overlay) {
+        overlay.classList.remove('hidden');
+        overlay.classList.add('flex');
+      }
+    };
+    window.dismissWelcomeLauncher = function () {
+      const overlay = document.getElementById('welcomeModeOverlay');
+      if (overlay) {
+        overlay.classList.add('hidden');
+        overlay.classList.remove('flex');
+      }
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Myanmar:wght@400;500;600;700;800&family=Padauk:wght@400;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '"Noto Sans Myanmar"', '"Padauk"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #0f1419;
+      color: #e6edf3;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0f1419; }
+    ::-webkit-scrollbar-thumb { background: #2c3847; border-radius: 999px; }
+    input[type="range"] {
+      accent-color: #10b981;
+      cursor: pointer;
+      height: 24px;
+    }
+    @media (max-width: 640px) {
+      input[type="text"], input[type="url"], input[type="password"], input[type="number"], select, textarea {
+        font-size: 16px !important;
+      }
+    }
+    .offscreen-video {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 240px;
+      height: 426px;
+      opacity: 0.002;
+      pointer-events: none;
+      z-index: -1;
+    }
+    .drop-active {
+      border-color: #10b981 !important;
+      background-color: rgba(16, 185, 129, 0.08) !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+
+  <div id="toastContainer" class="fixed top-4 right-4 left-4 sm:left-auto z-50 flex flex-col items-end gap-2 pointer-events-none"></div>
+
+  <div id="appModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="bg-[#1a222c] border border-[#2d3a49] rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <h3 id="modalTitle" class="text-base font-bold text-white"></h3>
+        <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-white text-lg leading-none px-1">✕</button>
+      </div>
+      <div id="modalBody" class="text-xs sm:text-sm text-slate-300 leading-relaxed space-y-2.5"></div>
+      <div id="modalActions" class="flex justify-end gap-2 pt-2"></div>
+    </div>
+  </div>
+
+  <input id="videoFileInput" type="file" accept="video/mp4,video/quicktime,video/webm,video/*" class="hidden" />
+  <input id="srtFileInput" type="file" accept=".srt,.vtt,text/plain" class="hidden" />
+  <input id="horrorImagesInput" type="file" accept="image/jpeg,image/png,image/webp,image/*" multiple class="hidden" />
+  <input id="customBgmFileInput" type="file" accept=".wav,.mp3,.m4a,.ogg,audio/*" class="hidden" />
+  <input id="projectLoadInput" type="file" accept=".json,application/json" class="hidden" />
+
+  <video id="editSourceVideo" muted playsinline webkit-playsinline preload="auto" crossorigin="anonymous" class="offscreen-video"></video>
+  <video id="frameExtractorVideo" muted playsinline webkit-playsinline preload="auto" crossorigin="anonymous" class="offscreen-video"></video>
+
+  <!-- WELCOME MODE LAUNCHER -->
+  <div id="welcomeModeOverlay" class="fixed inset-0 z-50 flex items-center justify-center bg-[#090d12]/95 backdrop-blur-md p-4 overflow-y-auto">
+    <div class="max-w-3xl w-full bg-[#151c24] border border-[#2a3747] rounded-3xl p-5 sm:p-8 shadow-2xl space-y-6 my-auto">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-500 to-sky-500 flex items-center justify-center text-2xl shadow-lg">🐱</div>
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-white">galaxyteam51 — AI Studio Pro v2.3</h2>
+            <p class="text-xs text-slate-400">ပြုလုပ်လိုသော ပုံစံ (Workflow Mode) တစ်ခုကို ရွေးချယ်ပါ</p>
+          </div>
+        </div>
+        <button type="button" onclick="dismissWelcomeLauncher()" class="px-3 py-1.5 rounded-xl bg-[#1e2733] hover:bg-[#273342] text-slate-300 text-xs font-bold border border-[#304054]">ပိတ်မည် ✕</button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <button type="button" onclick="selectInitialWorkflow('recap')" class="group text-left bg-[#1a222c] hover:bg-emerald-500/10 border-2 border-[#2a3747] hover:border-emerald-500 rounded-2xl p-4 transition-all space-y-2 shadow-lg">
+          <div class="flex items-center justify-between">
+            <span class="text-2xl">📖</span>
+            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">Narrator</span>
+          </div>
+          <div class="text-sm font-extrabold text-white">1. Movie Recap</div>
+          <p class="text-[11px] text-slate-400">ဇာတ်ကားအကျဉ်းချုပ်ကို Narrator အသံဖြင့် ဇာတ်ကြောင်းပြန်မည်</p>
+        </button>
+
+        <button type="button" onclick="selectInitialWorkflow('dubbing')" class="group text-left bg-[#1a222c] hover:bg-sky-500/10 border-2 border-[#2a3747] hover:border-sky-500 rounded-2xl p-4 transition-all space-y-2 shadow-lg">
+          <div class="flex items-center justify-between">
+            <span class="text-2xl">🎭</span>
+            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300">ဇာတ်ကောင်အစုံ</span>
+          </div>
+          <div class="text-sm font-extrabold text-white">2. Dubbing အသံသွင်း</div>
+          <p class="text-[11px] text-slate-400">ဇာတ်ကောင်တစ်ဦးချင်းစီအလိုက် မြန်မာ AI အသံသွင်းမည်</p>
+        </button>
+
+        <button type="button" onclick="selectInitialWorkflow('subtitle')" class="group text-left bg-[#1a222c] hover:bg-amber-500/10 border-2 border-[#2a3747] hover:border-amber-400 rounded-2xl p-4 transition-all space-y-2 shadow-lg">
+          <div class="flex items-center justify-between">
+            <span class="text-2xl">💬</span>
+            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300">Subtitles</span>
+          </div>
+          <div class="text-sm font-extrabold text-white">3. စာတန်းထိုး</div>
+          <p class="text-[11px] text-slate-400">မူရင်းအသံအတိုင်းထားပြီး မြန်မာစာတန်းထိုး + Shield ထည့်မည်</p>
+        </button>
+
+        <button type="button" onclick="selectInitialWorkflow('horror')" class="group text-left bg-[#1a222c] hover:bg-rose-500/10 border-2 border-[#2a3747] hover:border-rose-500 rounded-2xl p-4 transition-all space-y-2 shadow-lg">
+          <div class="flex items-center justify-between">
+            <span class="text-2xl">👻</span>
+            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300">AI ပုံဆွဲ</span>
+          </div>
+          <div class="text-sm font-extrabold text-white">4. Horror Stories</div>
+          <p class="text-[11px] text-slate-400">AI သရဲဇာတ်လမ်းရေး + အခန်းအလိုက် Free AI ပုံဆွဲထုတ်မည်</p>
+        </button>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#24303e] text-[11px] text-slate-400">
+        <span>💡 အပေါ်ထိပ်က Mode ခလုတ်ကို နှိပ်ပြီး အချိန်မရွေး ပြန်ပြောင်းနိုင်ပါသည်</span>
+        <button type="button" onclick="document.getElementById('projectLoadInput').click(); dismissWelcomeLauncher();" class="px-3 py-1.5 rounded-xl bg-[#1e2733] text-slate-200 font-bold border border-[#304054]">📂 Project (.json) ပြန်ဖွင့်မည်</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOP HEADER & 4-TAB NAVIGATION -->
+  <header class="sticky top-0 z-40 bg-[#0f1419]/95 backdrop-blur-md border-b border-[#24303e]">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3 space-y-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-sky-500 flex items-center justify-center text-lg sm:text-xl shadow-lg shrink-0">🐱</div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <h1 class="font-extrabold text-sm sm:text-base tracking-tight text-white truncate">galaxyteam51</h1>
+              <button type="button" onclick="openWelcomeLauncher()" id="headerModeChip" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/25">📖 Movie Recap ▾</button>
+              <button type="button" onclick="toggleScreenWakeLock()" id="wakeLockBadgeBtn" class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#1a222c] text-slate-300 border border-[#2c3947]">📱 Keep Screen Awake</button>
+            </div>
+            <p class="text-[11px] text-slate-400 hidden sm:block">Transcript + Translation Extractor • Interactive Drag Blur • Animated Subtitles • SFX Mixer • Touch Timeline</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" onclick="switchTab('engine')" id="headerConnBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[10px] sm:text-[11px] font-semibold bg-[#1a222c] text-slate-300 border border-[#2c3947]">
+            <span class="w-2 h-2 rounded-full bg-slate-500 shrink-0"></span><span class="truncate">စစ်ဆေးနေသည်...</span>
+          </button>
+          <button type="button" onclick="exportProjectJson()" title="Project သိမ်းမည်" class="px-2.5 py-1.5 rounded-xl bg-[#1a222c] border border-[#2c3947] text-xs font-bold text-slate-200">💾</button>
+          <button type="button" onclick="document.getElementById('projectLoadInput').click()" title="Project ပြန်ဖွင့်မည်" class="px-2.5 py-1.5 rounded-xl bg-[#1a222c] border border-[#2c3947] text-xs font-bold text-slate-200">📂</button>
+        </div>
+      </div>
+
+      <nav class="grid grid-cols-4 gap-1.5 bg-[#151c24] p-1 rounded-xl border border-[#25313f]">
+        <button type="button" onclick="switchTab('script')" data-tab="script" class="tab-btn px-2 py-2 rounded-lg text-[11px] sm:text-xs font-bold transition-all flex items-center justify-center gap-1.5 bg-emerald-500 text-slate-950 shadow">
+          <span>🎬</span><span class="truncate">ဗီဒီယို &amp; ဇာတ်ညွှန်း</span>
+        </button>
+        <button type="button" onclick="switchTab('voice')" data-tab="voice" class="tab-btn px-2 py-2 rounded-lg text-[11px] sm:text-xs font-bold transition-all flex items-center justify-center gap-1.5 text-slate-400 hover:text-white">
+          <span>🎙️</span><span class="truncate">အသံ &amp; BGM စီမံရန်</span>
+        </button>
+        <button type="button" onclick="switchTab('export')" data-tab="export" class="tab-btn px-2 py-2 rounded-lg text-[11px] sm:text-xs font-bold transition-all flex items-center justify-center gap-1.5 text-slate-400 hover:text-white">
+          <span>🛡️</span><span class="truncate">Shield, SEO &amp; Export</span>
+        </button>
+        <button type="button" onclick="switchTab('engine')" data-tab="engine" class="tab-btn px-2 py-2 rounded-lg text-[11px] sm:text-xs font-bold transition-all flex items-center justify-center gap-1.5 text-slate-400 hover:text-white">
+          <span>⚙️</span><span class="truncate">အင်ဂျင် Setup</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 pt-4 pb-16 sm:py-5 space-y-5">
+
+    <!-- TAB 1: SCRIPT & VIDEO -->
+    <section id="tab-script" class="tab-panel space-y-5">
+      <div class="bg-[#1a222c] border border-[#273240] rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">📥 ဗီဒီယိုနှင့် Live Sync Player</h2>
+            <p class="text-xs text-slate-400 mt-0.5">စက်ထဲမှ ဗီဒီယိုဖိုင်တင်ပါ — အသံလှိုင်း (Waveform) နှင့် မြန်မာအသံကို ချိန်ကိုက်နားထောင်နိုင်ပါသည်။</p>
+          </div>
+          <span id="sourceVideoBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-[#121820] text-slate-400 border border-[#2a3644]">ဗီဒီယို မထည့်ရသေးပါ</span>
+        </div>
+
+        <div id="videoDropZone" onclick="document.getElementById('videoFileInput').click()" class="border-2 border-dashed border-[#2f3d4e] hover:border-emerald-500/70 bg-[#121820] rounded-2xl p-4 text-center cursor-pointer transition space-y-1">
+          <div class="text-2xl">🎞️</div>
+          <div class="text-xs sm:text-sm font-bold text-white">ဗီဒီယိုဖိုင် ရွေးချယ်ရန် နှိပ်ပါ သို့မဟုတ် ဒီနေရာသို့ ဆွဲထည့်ပါ</div>
+          <div class="text-[11px] text-slate-400">MP4, MOV, WebM — ဘာသာစကားမရွေး (တရုတ်၊ ကိုရီးယား၊ ဂျပန်၊ ထိုင်း၊ အင်္ဂလိပ်)</div>
+        </div>
+
+        <!-- In-App Viral Video Search & Direct Link Downloader -->
+        <div class="bg-[#121820] border border-sky-500/35 rounded-2xl p-3.5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-xs sm:text-sm font-extrabold text-sky-300 flex items-center gap-1.5">🔍 App အတွင်း ဗီဒီယိုရှာဖွေခြင်း &amp; Link မှ တိုက်ရိုက်ဒေါင်းလုပ်ဆွဲခြင်း</h3>
+              <p class="text-[11px] text-slate-400">TikTok, YouTube Shorts, Douyin, Facebook Link ထည့်ဒေါင်းနိုင်သလို စာရိုက်ပြီး ဗီဒီယိုရှာနိုင်ပါသည်။</p>
+            </div>
+            <span id="ytdlpStatusBadge" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/35">yt-dlp Downloader</span>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input
+              id="videoSearchOrUrlInput"
+              type="text"
+              placeholder="ဗီဒီယိုရှာရန် စာရိုက်ပါ (သို့) TikTok / YouTube / Douyin Link ထည့်ပါ..."
+              onkeydown="if(event.key==='Enter') handleSearchOrDownloadAction()"
+              class="flex-1 bg-[#1a222c] border border-[#2d3b4b] focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-white outline-none"
+            />
+            <div class="flex gap-2">
+              <button type="button" id="searchVideoBtn" onclick="searchVideosInApp()" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-extrabold transition">🔍 ရှာမည်</button>
+              <button type="button" id="directDownloadUrlBtn" onclick="downloadVideoFromLink()" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold transition">⬇️ ဒေါင်းပြီးထည့်မည်</button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+            <span class="text-slate-400 font-semibold">🔥 အမြန်ရှာရန်:</span>
+            <button type="button" onclick="quickSearchVideos('movie recap thriller scenes')" class="px-2.5 py-1 rounded-lg bg-[#1a222c] hover:bg-[#24303e] border border-[#2d3b4b] text-slate-200">🎬 Movie Recap</button>
+            <button type="button" onclick="quickSearchVideos('chinese short drama revenge')" class="px-2.5 py-1 rounded-lg bg-[#1a222c] hover:bg-[#24303e] border border-[#2d3b4b] text-slate-200">🎭 Short Drama</button>
+            <button type="button" onclick="quickSearchVideos('scary horror short film')" class="px-2.5 py-1 rounded-lg bg-[#1a222c] hover:bg-[#24303e] border border-[#2d3b4b] text-slate-200">👻 Horror Clip</button>
+            <button type="button" onclick="quickSearchVideos('korean drama emotional scene')" class="px-2.5 py-1 rounded-lg bg-[#1a222c] hover:bg-[#24303e] border border-[#2d3b4b] text-slate-200">💔 K-Drama</button>
+          </div>
+
+          <div id="videoSearchStatusNote" class="hidden text-xs font-semibold text-amber-300 bg-[#1a222c] border border-amber-500/35 rounded-xl px-3 py-2"></div>
+          <div id="videoSearchResultsGrid" class="hidden grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 pt-1 max-h-80 overflow-y-auto pr-1"></div>
+        </div>
+
+        <div id="tab1SyncPlayerCard" class="hidden bg-[#121820] border border-[#273240] rounded-xl p-3 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2">
+              <button type="button" id="tab1PlayBtn" onclick="toggleTab1SyncPlay()" class="px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold">▶️ Play</button>
+              <span id="tab1TimeLabel" class="font-mono text-sky-300">00:00 / 00:00</span>
+            </div>
+            <select id="tab1AudioModeSelect" onchange="state.tab1AudioMode = this.value" class="bg-[#1a222c] border border-[#2d3b4b] rounded-lg px-2.5 py-1 text-xs font-semibold text-slate-200 outline-none">
+              <option value="burmese_bgm">🎙️ မြန်မာအသံ + BGM</option>
+              <option value="original_only">🎬 မူရင်းဗီဒီယိုအသံ</option>
+            </select>
+          </div>
+          <canvas id="waveformCanvas" width="900" height="72" class="w-full h-16 bg-[#090d12] border border-[#24303e] rounded-lg cursor-pointer block"></canvas>
+        </div>
+
+        <!-- 4 Modes -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+          <button type="button" onclick="setProjectMode('recap')" data-mode="recap" class="mode-btn p-3 rounded-xl border text-left transition bg-emerald-500/15 border-emerald-500 text-emerald-200">
+            <div class="text-xs font-extrabold">📖 Movie Recap</div>
+            <p class="text-[11px] opacity-80 mt-1">နောက်ခံပြောသူ တစ်ဦးတည်းမှ ဇာတ်ကြောင်းပြန်မည်</p>
+          </button>
+          <button type="button" onclick="setProjectMode('dubbing')" data-mode="dubbing" class="mode-btn p-3 rounded-xl border text-left transition bg-[#121820] border-[#273240] text-slate-400 hover:text-white">
+            <div class="text-xs font-extrabold">🎭 Dubbing အသံသွင်း</div>
+            <p class="text-[11px] opacity-80 mt-1">ဇာတ်ကောင်တိုင်း အသံခွဲပြီး မြန်မာစကားပြောသွင်းမည်</p>
+          </button>
+          <button type="button" onclick="setProjectMode('subtitle')" data-mode="subtitle" class="mode-btn p-3 rounded-xl border text-left transition bg-[#121820] border-[#273240] text-slate-400 hover:text-white">
+            <div class="text-xs font-extrabold">💬 စာတန်းထိုးသီးသန့်</div>
+            <p class="text-[11px] opacity-80 mt-1">မူရင်းအသံအတိုင်းထားပြီး မြန်မာစာတန်းထိုးထည့်မည်</p>
+          </button>
+          <button type="button" onclick="setProjectMode('horror')" data-mode="horror" class="mode-btn p-3 rounded-xl border text-left transition bg-[#121820] border-[#273240] text-slate-400 hover:text-white">
+            <div class="text-xs font-extrabold">👻 Horror Stories</div>
+            <p class="text-[11px] opacity-80 mt-1">AI သရဲဇာတ်လမ်း + Free AI ပုံဆွဲထုတ်မည်</p>
+          </button>
+        </div>
+
+        <!-- Horror Panel -->
+        <div id="horrorStudioPanel" class="hidden bg-rose-950/20 border border-rose-500/40 rounded-2xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-extrabold text-rose-300">👻 Horror Stories — AI ဇာတ်လမ်း &amp; Free AI ပုံဆွဲစက်</h3>
+            <span id="horrorReadyCountBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-200 border border-rose-500/40">ပုံ 0 ခု အသင့်</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+            <input id="horrorCharacterProfileInput" type="text" placeholder="ဇာတ်ကောင်များ (ဥပမာ - ကိုဇော်၊ ဒေါ်လှ၊ သရဲမ...)" class="w-full bg-[#121820] border border-rose-500/35 rounded-xl px-3 py-2 text-white outline-none" />
+            <input id="horrorTopicInput" type="text" placeholder="သရဲပုံပြင် ခေါင်းစဉ် (ဥပမာ - ရွာထိပ်ညောင်ပင်ကြီး...)" class="w-full bg-[#121820] border border-rose-500/35 rounded-xl px-3 py-2 text-white outline-none" />
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="generateHorrorStoryBtn" onclick="generateHorrorStoryScript()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-rose-600 to-amber-600 text-white text-xs font-extrabold">👻 1. AI ဖြင့် သရဲဇာတ်လမ်းရေးမည်</button>
+            <button type="button" id="generateAllHorrorImagesBtn" onclick="generateAllHorrorSceneImages()" class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-extrabold">🎨 2. အခန်းအားလုံး Free AI ပုံဆွဲမည်</button>
+            <button type="button" onclick="document.getElementById('horrorImagesInput').click()" class="px-3 py-2 rounded-xl bg-[#121820] border border-rose-500/40 text-rose-200 text-xs font-bold">🖼️ ကိုယ်ပိုင်ပုံထည့်</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5">
+          <div class="md:col-span-5 space-y-1.5">
+            <span class="block text-xs font-semibold text-slate-300">🎯 ဇာတ်လမ်း အရှည်/အသေးစိတ် (Duration)</span>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" onclick="setCoverage('50')" data-cov="50" class="cov-btn py-2 px-2 rounded-xl border text-center text-xs font-bold bg-[#121820] border-[#273240] text-slate-400">50%</button>
+              <button type="button" onclick="setCoverage('80')" data-cov="80" class="cov-btn py-2 px-2 rounded-xl border text-center text-xs font-bold bg-[#121820] border-[#273240] text-slate-400">80%</button>
+              <button type="button" onclick="setCoverage('100')" data-cov="100" class="cov-btn py-2 px-2 rounded-xl border text-center text-xs font-bold bg-emerald-500/15 border-emerald-500 text-emerald-300">100%</button>
+            </div>
+          </div>
+          <div class="md:col-span-7 space-y-1.5">
+            <label for="storyHintInput" class="block text-xs font-semibold text-slate-300">📝 မူရင်းဘာသာ / ဇာတ်လမ်းခေါင်းစဉ် / ဇာတ်ကောင်အမည်</label>
+            <textarea id="storyHintInput" rows="2" oninput="autoSaveProject()" placeholder="ဥပမာ - တရုတ်/ကိုရီးယား/ဂျပန်/အင်္ဂလိပ် ဗီဒီယို..." class="w-full bg-[#121820] border border-[#2a3644] focus:border-emerald-500 rounded-xl px-3 py-2 text-xs text-white outline-none"></textarea>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button type="button" id="generateTimedScriptBtn" onclick="generateTimedAiScript()" class="w-full sm:w-auto px-5 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-sky-500 hover:from-emerald-400 hover:to-sky-400 text-slate-950 text-xs sm:text-sm font-extrabold shadow-lg transition">
+            ✨ အသံ+ပုံရိပ်ဖတ်ပြီး အချိန်ကိုက် ဇာတ်ညွှန်းထုတ်မည်
+          </button>
+          <button type="button" id="autoVadSnapBtn" onclick="autoVadSnapScenes()" class="w-full sm:w-auto px-4 py-3 rounded-xl bg-[#121820] hover:bg-[#232f3d] border border-sky-500/45 text-sky-300 text-xs sm:text-sm font-bold transition">
+            🎯 စကားပြောသံနှင့် အတိအကျချိန်ညှိမည် (Auto VAD Snap)
+          </button>
+          <button type="button" id="extractTranscriptBtn" onclick="extractOriginalTranscriptAndBurmese()" class="w-full sm:w-auto px-4 py-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/45 text-amber-300 text-xs sm:text-sm font-bold transition">
+            📜 1. မူရင်းစကားပြော + မြန်မာဘာသာပြန် ၂ မျိုးထုတ်မည်
+          </button>
+          <span id="aiScriptStatus" class="text-xs font-medium text-slate-400"></span>
+        </div>
+
+        <div id="visionProgressWrap" class="hidden bg-[#121820] border border-[#273240] rounded-xl p-3 space-y-2">
+          <div class="flex items-center justify-between text-xs gap-2">
+            <span id="visionProgressText" class="text-sky-300 font-semibold truncate">🔍 စစ်ဆေးနေသည်...</span>
+            <span id="visionProgressPct" class="font-mono text-slate-300 shrink-0">0%</span>
+          </div>
+          <div class="w-full h-2 bg-[#1a222c] rounded-full overflow-hidden">
+            <div id="visionProgressBar" class="h-full bg-gradient-to-r from-emerald-500 to-sky-400 transition-all" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- 1. Dual Transcript Box -->
+        <div id="dualTranscriptBox" class="hidden bg-[#121820] border border-amber-500/40 rounded-xl p-3.5 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-xs sm:text-sm font-extrabold text-amber-300">📜 1. Video-to-Script Extractor (မူရင်းစာသား + မြန်မာဘာသာပြန်)</h3>
+              <p class="text-[11px] text-slate-400">မူရင်းဗီဒီယိုထဲက ပြောသွားသမျှ စကားလုံးအတိအကျနှင့် မြန်မာဘာသာပြန်ကို ယှဉ်ကြည့်ပြီး .SRT ထုတ်နိုင်ပါသည်။</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" onclick="downloadOriginalSrt()" class="px-2.5 py-1.5 rounded-lg bg-[#1a222c] hover:bg-[#253140] border border-[#2d3b4b] text-slate-200 text-[11px] font-bold">⬇️ Original (.SRT)</button>
+              <button type="button" onclick="downloadBilingualSrt()" class="px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] font-extrabold">⬇️ Bilingual ၂ ဘာသာ (.SRT)</button>
+              <button type="button" onclick="copyDualTranscriptText()" class="px-2.5 py-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-sky-300 text-[11px] font-bold">📋 Copy All</button>
+            </div>
+          </div>
+          <div id="dualTranscriptList" class="max-h-56 overflow-y-auto space-y-1.5 pr-1 text-xs"></div>
+        </div>
+      </div>
+
+      <!-- Timed Scenes List -->
+      <div class="bg-[#1a222c] border border-[#273240] rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-white">⏱️ အချိန်ကိုက် Scene ဇာတ်ညွှန်း (<span id="sceneCountLabel" class="text-emerald-400 font-mono">0</span>)</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Scene တိုင်း၏ စချိန်/ပြီးချိန်ကို ညှိနိုင်သလို .SRT ဖိုင်တင်ခြင်း၊ စာလုံးရှာပြင်ခြင်းများ ပြုလုပ်နိုင်ပါသည်။</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="document.getElementById('srtFileInput').click()" class="px-3 py-2 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs font-bold">📂 SRT တင်မည်</button>
+            <button type="button" onclick="openFindReplaceModal()" class="px-3 py-2 rounded-xl bg-[#121820] border border-[#2d3b4b] text-sky-300 text-xs font-bold">🔍 ရှာ/ပြင်</button>
+            <button type="button" onclick="openRawImportModal()" class="px-3 py-2 rounded-xl bg-[#121820] border border-[#2d3b4b] text-slate-200 text-xs font-bold">📋 စာသားအစိမ်း ခွဲထည့်</button>
+            <button type="button" onclick="addNewScene()" class="px-3 py-2 rounded-xl bg-[#121820] border border-emerald-500/40 text-emerald-300 text-xs font-bold">➕ Scene ထည့်</button>
+            <button type="button" onclick="switchTab('voice')" class="px-3.5 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-extrabold">🎙️ Tab 2 အသံထုတ်ရန် →</button>
+          </div>
+        </div>
+
+        <div class="bg-[#121820] border border-[#273240] rounded-xl p-3 flex flex-col sm:flex-row sm:items-center gap-3">
+          <div class="flex items-center justify-between sm:justify-start gap-2 shrink-0">
+            <span class="text-xs font-bold text-sky-300">⏩ Global Sync Offset:</span>
+            <span id="globalOffsetVal" class="text-xs font-mono font-bold text-emerald-400 bg-[#1a222c] px-2 py-0.5 rounded-md border border-[#2d3b4b]">0.0s</span>
+          </div>
+          <input id="globalOffsetSlider" type="range" min="-2.0" max="2.0" step="0.1" value="0" oninput="onGlobalOffsetChange(this.value)" class="flex-1" />
+          <button type="button" onclick="resetGlobalOffset()" class="px-2.5 py-1.5 rounded-lg bg-[#1a222c] border border-[#2d3b4b] text-[11px] font-bold text-slate-300 shrink-0">↺ Reset</button>
+        </div>
+
+        <div id="timedScenesContainer" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: VOICE, BGM & SFX MIXER -->
+    <section id="tab-voice" class="tab-panel hidden space-y-5">
+      <div class="bg-[#1a222c] border border-[#273240] rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-white">🎵 မူရင်းစကားသံဖျောက်ပြီး BGM/SFX ထိန်းသိမ်းစက် (Zero-Bleed Vocal Killer)</h2>
+            <p class="text-xs text-slate-400 mt-0.5">နောက်ခံတီးလုံးနှင့် SFX များ မပျောက်စေရန် အလယ်ဗဟို စကားသံကိုသာ ညင်သာစွာ ဖယ်ရှားပေးပါသည်။</p>
+          </div>
+          <span id="bgmStatusBadge" class="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-semibold bg-[#121820] text-slate-400 border border-[#2c3947]">BGM မထုတ်ရသေးပါ</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div class="bg-[#121820] border border-emerald-500/30 rounded-xl p-3.5 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-emerald-300">🤖 1. AI Deep Vocal Remover (Demucs)</span>
+              <span id="demucsInlineTag" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300">Local Server</span>
+            </div>
+            <button type="button" id="extractDemucsBtn" onclick="extractBgmViaDemucs()" class="w-full py-2.5 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold">🤖 AI Demucs ဖြင့် စကားသံ ၁၀၀% ဖျောက်မည်</button>
+          </div>
+          <div class="bg-[#121820] border border-sky-500/35 rounded-xl p-3.5 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-sky-300">⚡ 2. Instant Browser Vocal Killer</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300">တီးလုံးထိန်းသိမ်းစနစ်</span>
+            </div>
+            <button type="button" id="extractBrowserBgmBtn" onclick="extractBgmBrowserKiller()" class="w-full py-2.5 px-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-extrabold">⚡ Browser Vocal Killer ဖြင့် ချက်ချင်းထုတ်မည်</button>
+          </div>
+        </div>
+
+        <div class="bg-[#121820] border border-[#273240] rounded-xl p-3.5 space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-300 font-semibold">🎵 BGM/SFX Volume</span>
+                <span id="tab2BgmVolVal" class="font-mono text-sky-400 font-bold">70%</span>
+              </div>
+              <input id="tab2BgmVolSlider" type="range" min="0" max="150" step="5" value="70" oninput="syncBgmVolumeSliders(this.value)" class="w-full" />
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-300 font-semibold">🎚️ Smart Auto-Ducking</span>
+                <span id="autoDuckVal" class="font-mono text-emerald-400 font-bold">-12 dB</span>
+              </div>
+              <input id="autoDuckSlider" type="range" min="0" max="30" step="2" value="12" oninput="onAutoDuckChange(this.value)" class="w-full" />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="document.getElementById('customBgmFileInput').click()" class="px-3.5 py-2 rounded-xl bg-[#1a222c] border border-[#2d3b4b] text-slate-200 text-xs font-bold">📁 ကိုယ်ပိုင် BGM ဖိုင်တင်မည်</button>
+            <button type="button" onclick="generateBuiltInHorrorDroneBgm()" class="px-3.5 py-2 rounded-xl bg-rose-500/15 border border-rose-500/35 text-rose-200 text-xs font-bold">🎻 Dark Ambient BGM ထည့်</button>
+            <button type="button" id="clearBgmBtn" onclick="clearExtractedBgm()" class="hidden px-3 py-2 rounded-xl bg-rose-500/15 border border-rose-500/35 text-rose-300 text-xs font-bold">🗑️ BGM ဖယ်မည်</button>
+          </div>
+
+          <!-- 4. Built-in SFX & Ambient Mixer -->
+          <div class="bg-[#1a222c] border border-amber-500/30 rounded-xl p-3 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-extrabold text-amber-300">🎛️ 4. Built-in SFX &amp; Ambient Mixer (စမ်းနားထောင် &amp; Timeline ထဲ ပေါင်းထည့်မည်)</span>
+              <span id="sfxActiveCountBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-200 border border-amber-500/35">SFX Cue 0 ခု</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+              <div class="bg-[#121820] border border-[#273240] rounded-lg p-2 space-y-1.5">
+                <div class="font-bold text-amber-200">⚡ Thunder (မိုးကြိုး)</div>
+                <div class="flex gap-1">
+                  <button type="button" onclick="previewHorrorSfx('thunder')" class="flex-1 py-1 rounded bg-[#1a222c] text-slate-200 font-bold">▶ စမ်း</button>
+                  <button type="button" onclick="addSfxCueAtCurrentTime('thunder')" class="flex-1 py-1 rounded bg-amber-500/20 text-amber-300 font-bold">+ ထည့်</button>
+                </div>
+              </div>
+              <div class="bg-[#121820] border border-[#273240] rounded-lg p-2 space-y-1.5">
+                <div class="font-bold text-rose-200">💓 Heartbeat (ရင်ခုန်သံ)</div>
+                <div class="flex gap-1">
+                  <button type="button" onclick="previewHorrorSfx('heartbeat')" class="flex-1 py-1 rounded bg-[#1a222c] text-slate-200 font-bold">▶ စမ်း</button>
+                  <button type="button" onclick="addSfxCueAtCurrentTime('heartbeat')" class="flex-1 py-1 rounded bg-rose-500/20 text-rose-300 font-bold">+ ထည့်</button>
+                </div>
+              </div>
+              <div class="bg-[#121820] border border-[#273240] rounded-lg p-2 space-y-1.5">
+                <div class="font-bold text-sky-200">🌧️ Rain &amp; Wind (မိုးလေသံ)</div>
+                <div class="flex gap-1">
+                  <button type="button" onclick="previewHorrorSfx('rain')" class="flex-1 py-1 rounded bg-[#1a222c] text-slate-200 font-bold">▶ စမ်း</button>
+                  <button type="button" onclick="addSfxCueAtCurrentTime('rain')" class="flex-1 py-1 rounded bg-sky-500/20 text-sky-300 font-bold">+ ထည့်</button>
+                </div>
+              </div>
+              <div class="bg-[#121820] border border-[#273240] rounded-lg p-2 space-y-1.5">
+                <div class="font-bold text-purple-200">🎻 Suspense Hit (တုန်လှုပ်သံ)</div>
+                <div class="flex gap-1">
+                  <button type="button" onclick="previewHorrorSfx('suspense')" class="flex-1 py-1 rounded bg-[#1a222c] text-slate-200 font-bold">▶ စမ်း</button>
+                  <button type="button" onclick="addSfxCueAtCurrentTime('suspense')" class="flex-1 py-1 rounded bg-purple-500/20 text-purple-300 font-bold">+ ထည့်</button>
+                </div>
+              </div>
+            </div>
+            <div id="sfxCueListWrap" class="flex flex-wrap gap-1.5 pt-1"></div>
+          </div>
+
+          <div id="bgmPreviewWrap" class="hidden pt-2 border-t border-[#24303e] space-y-1.5">
+            <div id="bgmFileLabel" class="text-[11px] font-semibold text-emerald-300"></div>
+            <audio id="bgmAudioPlayer" controls class="w-full h-9"></audio>
+          </div>
+        </div>
+      </div>
+
+      <!-- 12 Voices & Batch Synthesis -->
+      <div class="bg-[#1a222c] border border-[#273240] rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-sm sm:text-base font-bold text-white">🎙️ မြန်မာ AI အသံ ၁၂ မျိုး ရွေးချယ်ခြင်း</h2>
+          <span id="tab2ServerBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-[#121820] text-slate-400 border border-[#2c3947]">စစ်နေသည်</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-[#121820] p-2 rounded-xl border border-[#273240]">
+          <button type="button" onclick="setVoiceEngine('edge_server')" data-vengine="edge_server" class="vengine-btn px-3 py-2.5 rounded-lg border text-left transition bg-emerald-500/15 border-emerald-500 text-emerald-200">
+            <div class="text-xs font-extrabold">🚀 Edge-TTS Server (Thiha/Nilar)</div>
+            <div class="text-[10px] opacity-80 mt-0.5">Quota မပြည့်ဘဲ အကန့်အသတ်မရှိ ထုတ်နိုင်သည်</div>
+          </button>
+          <button type="button" onclick="setVoiceEngine('gemini_tts')" data-vengine="gemini_tts" class="vengine-btn px-3 py-2.5 rounded-lg border text-left transition bg-[#1a222c] border-[#2d3b4b] text-slate-300">
+            <div class="text-xs font-extrabold">✨ Gemini AI Voice (PC/Server မလို)</div>
+            <div class="text-[10px] opacity-80 mt-0.5">Gemini API Key ဖြင့် ဖုန်းတင်တန်းသုံး အသံထုတ်နိုင်သည်</div>
+          </button>
+        </div>
+
+        <div id="recapVoicePanel" class="bg-[#121820] border border-[#273240] rounded-xl p-4 space-y-3">
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <select id="narratorPresetSelect" onchange="onNarratorPresetChange(this.value)" class="flex-1 bg-[#1a222c] border border-[#2e3c4c] rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-white outline-none"></select>
+            <button type="button" onclick="previewPresetVoice(state.narratorPresetId, state.narratorSpeedOffset, state.narratorPitchOffset)" class="px-4 py-2.5 rounded-xl bg-sky-500/15 border border-sky-500/40 text-sky-300 text-xs font-bold">▶ စမ်းနားထောင်</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-400">⚡ Speed Fine-Tune</span>
+                <span id="speedOffsetVal" class="font-mono text-emerald-400">0%</span>
+              </div>
+              <input id="speedOffsetSlider" type="range" min="-25" max="25" step="1" value="0" oninput="onFineTuneChange()" class="w-full" />
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-400">🎵 Pitch Fine-Tune</span>
+                <span id="pitchOffsetVal" class="font-mono text-sky-400">0Hz</span>
+              </div>
+              <input id="pitchOffsetSlider" type="range" min="-20" max="20" step="1" value="0" oninput="onFineTuneChange()" class="w-full" />
+            </div>
+          </div>
+        </div>
+
+        <div id="dubbingCastPanel" class="hidden bg-[#121820] border border-[#273240] rounded-xl p-4 space-y-3">
+          <div class="text-xs font-bold text-sky-300">🎭 ဇာတ်ကောင်အလိုက် မြန်မာ AI အသံ ခွဲဝေမှု (Cast Mapper)</div>
+          <div id="castMapperGrid" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+        </div>
+
+        <details class="bg-[#121820] border border-[#273240] rounded-xl p-3">
+          <summary class="text-xs font-bold text-slate-300 cursor-pointer">🎧 မြန်မာ AI အသံ ၁၂ မျိုးလုံး စမ်းနားထောင်ရန်</summary>
+          <div id="allPresetsPreviewGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 pt-3"></div>
+        </details>
+
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+          <button type="button" id="batchGenAudioBtn" onclick="generateAllScenesAudio(false)" class="flex-1 py-3.5 px-5 rounded-xl bg-gradient-to-r from-emerald-500 to-sky-500 text-slate-950 text-sm font-extrabold shadow-xl">
+            🎙️ မြန်မာအသံအားလုံး ထုတ်ပြီး Timeline တည်ဆောက်မည်
+          </button>
+          <button type="button" id="regenFailedOnlyBtn" onclick="generateAllScenesAudio(true)" class="py-3.5 px-4 rounded-xl bg-amber-500/20 border border-amber-500/45 text-amber-200 text-xs font-extrabold">
+            🔄 6. မထွက်သေး/Error များသာ ပြန်ထုတ်မည်
+          </button>
+          <button type="button" id="cancelBatchBtn" onclick="cancelBatchAudio()" class="hidden py-3.5 px-5 rounded-xl bg-rose-600 text-white text-sm font-extrabold">⏹️ ရပ်မည်</button>
+        </div>
+
+        <div id="batchProgressWrap" class="hidden bg-[#121820] border border-emerald-500/40 rounded-xl p-3.5 space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <span id="batchProgressLabel" class="text-emerald-300 font-bold">🎙️ အသံထုတ်နေသည်...</span>
+            <span id="batchProgressPct" class="font-mono text-slate-200 font-bold">0%</span>
+          </div>
+          <div class="w-full h-2.5 bg-[#1a222c] rounded-full overflow-hidden">
+            <div id="batchProgressBar" class="h-full bg-gradient-to-r from-emerald-500 to-sky-400" style="width: 0%"></div>
+          </div>
+          <div id="batchPreviewText" class="text-[11px] text-slate-400 truncate"></div>
+        </div>
+      </div>
+
+      <!-- 5. Touch Timeline -->
+      <div class="bg-[#1a222c] border border-emerald-500/35 rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-sm sm:text-base font-bold text-white">🔒 Voice-Locked Master Timeline</h2>
+          <div class="flex items-center gap-2">
+            <label class="inline-flex items-center gap-2 bg-[#121820] border border-[#273240] rounded-xl px-3 py-1.5 text-xs font-semibold text-emerald-300">
+              <input id="autoFitSpeedChk" type="checkbox" checked onchange="onAutoFitChange()" class="w-4 h-4 accent-emerald-500" />
+              <span>⚡ Auto-Fit Speed</span>
+            </label>
+            <button type="button" onclick="rebuildMasterTimeline(true)" class="px-3.5 py-2 rounded-xl bg-sky-500 text-slate-950 text-xs font-extrabold">🔄 Timeline ပြန်ပေါင်းမည်</button>
+          </div>
+        </div>
+
+        <div class="bg-[#121820] border border-[#273240] rounded-xl p-3 space-y-2">
+          <div class="flex items-center justify-between text-[11px] font-mono text-slate-400">
+            <span>00:00</span>
+            <span class="text-sky-300 font-sans font-semibold">👆 5. Touch Timeline — Block ကို နှိပ်/ဆွဲပြီး အချိန်ရွှေ့နိုင်သည်</span>
+            <span id="timelineEndLabel">00:00</span>
+          </div>
+          <div id="visualTimelineTrack" class="relative w-full h-14 bg-[#0b1015] border border-[#24303e] rounded-lg overflow-hidden touch-none select-none"></div>
+          <div id="timelineSelectedSceneBar" class="hidden flex flex-wrap items-center justify-between gap-2 pt-1 text-xs bg-[#1a222c] border border-[#2d3b4b] rounded-lg px-2.5 py-1.5">
+            <span id="timelineSelLabel" class="font-bold text-emerald-300 truncate">Scene #1</span>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="nudgeSelectedTimelineScene(-0.2)" class="px-2 py-1 rounded bg-[#121820] text-slate-200 font-mono">◀ -0.2s</button>
+              <button type="button" onclick="nudgeSelectedTimelineScene(0.2)" class="px-2 py-1 rounded bg-[#121820] text-slate-200 font-mono">+0.2s ▶</button>
+            </div>
+          </div>
+        </div>
+
+        <audio id="masterAudioPlayer" controls class="w-full h-10"></audio>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button type="button" id="downloadMasterWavBtn" onclick="downloadMasterWav()" disabled class="px-4 py-2.5 rounded-xl bg-emerald-500 disabled:opacity-40 text-slate-950 text-xs font-extrabold">⬇️ Master Voice (.WAV)</button>
+          <button type="button" id="downloadMixedWavBtn" onclick="downloadMixedWav()" disabled class="px-4 py-2.5 rounded-xl bg-sky-500 disabled:opacity-40 text-slate-950 text-xs font-extrabold">🎵 Voice + BGM (.WAV)</button>
+          <button type="button" onclick="downloadExactSrt()" class="px-4 py-2.5 rounded-xl bg-[#121820] border border-[#2d3b4b] text-slate-200 text-xs font-bold">📝 Voice-Locked (.SRT)</button>
+        </div>
+      </div>
+
+      <div class="bg-[#1a222c] border border-[#273240] rounded-2xl p-4 sm:p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-white">🎬 Scene တစ်ခုချင်းစီ အသံစစ်ဆေးခြင်း</h3>
+          <button type="button" onclick="switchTab('export')" class="text-xs font-bold text-emerald-400">🛡️ Tab 3 Export သွားမည် →</button>
+        </div>
+        <div id="sceneAudioRows" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: EXPORT & INTERACTIVE BLUR & ANIMATED SUBTITLES -->
+    <section id="tab-export" class="tab-panel hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <div class="lg:col-span-5 bg-[#1a222c] border border-[#273240] rounded-2xl p-4 space-y-3.5 lg:sticky lg:top-24">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-bold text-white">🎬 Live Canvas Preview</h2>
+            <span id="canvasResolutionBadge" class="text-[11px] font-mono text-emerald-300 bg-[#121820] px-2.5 py-1 rounded-lg border border-[#2d3b4b]">720×1280 (9:16)</span>
+          </div>
+
+          <div class="relative w-full bg-[#070a0e] border border-[#273240] rounded-xl overflow-hidden flex items-center justify-center min-h-[260px]">
+            <canvas id="previewCanvas" width="720" height="1280" class="max-h-[460px] w-auto max-w-full block touch-none cursor-move"></canvas>
+            <div class="absolute bottom-2 right-2 px-2 py-0.5 rounded bg-black/70 text-[10px] text-emerald-300 pointer-events-none">👆 Blur Box ကို လက်/Mouse ဖြင့် တိုက်ရိုက်ဆွဲရွှေ့နိုင်သည်</div>
+
+            <div id="canvasEmptyOverlay" class="absolute inset-0 flex flex-col items-center justify-center bg-[#0b1015]/90 p-4 text-center space-y-2">
+              <div class="text-3xl">🎞️</div>
+              <div class="text-xs font-bold text-slate-200">ဗီဒီယို မထည့်ရသေးပါ</div>
+              <button type="button" onclick="switchTab('script')" class="px-3.5 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-extrabold">📥 Tab 1 တွင် ဗီဒီယိုတင်ရန်</button>
+            </div>
+
+            <div id="exportingBadge" class="hidden absolute top-3 left-3 inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-rose-600/95 text-white text-xs font-extrabold shadow-lg">
+              <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
+              <span id="exportingTimerText">Export လုပ်နေသည်... 0%</span>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <input id="videoSeekSlider" type="range" min="0" max="100" step="0.1" value="0" oninput="seekPreviewVideo(this.value)" class="w-full" />
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <button type="button" id="previewPlayBtn" onclick="togglePreviewPlayback()" class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-extrabold">▶️ Play</button>
+                <button type="button" onclick="restartPreview()" class="px-3 py-2 rounded-xl bg-[#121820] border border-[#2d3b4b] text-slate-200 text-xs font-bold">⏮️ အစ</button>
+              </div>
+              <span id="previewTimeLabel" class="text-xs font-mono text-sky-300 bg-[#121820] px-2.5 py-1.5 rounded-lg border border-[#273240]">00:00 / 00:00</span>
+            </div>
+          </div>
+
+          <div class="space-y-2 pt-1">
+            <button type="button" id="exportVideoBtn" onclick="toggleExportVideo()" class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-emerald-500 to-sky-500 text-slate-950 text-xs sm:text-sm font-extrabold shadow-xl">
+              🎬 ဗီဒီယို + မြန်မာအသံ + BGM + Voice-Locked စာတန်း ပေါင်းထုတ်မည်
+            </button>
+            <div id="exportProgressWrap" class="hidden bg-[#121820] border border-emerald-500/40 rounded-xl p-3 space-y-1.5">
+              <div class="flex items-center justify-between text-xs">
+                <span class="text-emerald-300 font-bold">🎬 ဗီဒီယို Export ပေါင်းထုတ်နေသည်...</span>
+                <span id="exportProgressPct" class="font-mono text-white font-bold">0%</span>
+              </div>
+              <div class="w-full h-2 bg-[#1a222c] rounded-full overflow-hidden">
+                <div id="exportProgressBar" class="h-full bg-gradient-to-r from-emerald-500 to-sky-400" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 space-y-4">
+          <div class="bg-[#1a222c] border border-[#273240] rounded-2xl p-4 space-y-3">
+            <h3 class="text-sm font-bold text-white">📐 Video Aspect Ratio &amp; Frame Fit Mode</h3>
+            <div class="grid grid-cols-3 sm:grid-cols-6 gap-2">
+              <button type="button" onclick="setVideoAspectRatio('9:16')" data-ratio="9:16" class="ratio-btn py-1.5 px-2 rounded-lg border text-[11px] font-bold bg-emerald-500/15 border-emerald-500 text-emerald-300">9:16</button>
+              <button type="button" onclick="setVideoAspectRatio('16:9')" data-ratio="16:9" class="ratio-btn py-1.5 px-2 rounded-lg border text-[11px] font-bold bg-[#1a222c] border-[#2d3b4b] text-slate-400">16:9</button>
+              <button type="button" onclick="setVideoAspectRatio('1:1')" data-ratio="1:1" class="ratio-btn py-1.5 px-2 rounded-lg border text-[11px] font-bold bg-[#1a222c] border-[#2d3b4b] text-slate-400">1:1</button>
+              <button type="button" onclick="setVideoAspectRatio('4:5')" data-ratio="4:5" class="ratio-btn py-1.5 px-2 rounded-lg border text-[11px] font-bold bg-[#1a222c] border-[#2d3b4b] text-slate-400">4:5</button>
+              <button type="button" onclick="setVideoAspectRatio('3:4')" data-ratio="3:4" class="ratio-btn py-1.5 px-2 rounded-lg border text-[11px] font-bold bg-[#1a222c] border-[#2d3b4b] text-slate-400">3:4</button>
+              <button type="button" onclick="setVideoAspectRatio('original')" data-ratio="original" class="ratio-btn py-1.5 px-2 rounded-lg border text-[11px] font-bold bg-[#1a222c] border-[#2d3b4b] text-slate-400">မူရင်း</button>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" onclick="setFrameFitMode('fill')" data-fit="fill" class="fit-btn py-1.5 px-3 rounded-lg border text-[11px] font-bold bg-sky-500/15 border-sky-500 text-sky-300">🖼️ Fill / Crop (အပြည့်ဖြည့်)</button>
+              <button type="button" onclick="setFrameFitMode('fit_blur')" data-fit="fit_blur" class="fit-btn py-1.5 px-3 rounded-lg border text-[11px] font-bold bg-[#1a222c] border-[#2d3b4b] text-slate-400">✨ Fit + Blur BG</button>
+            </div>
+          </div>
+
+          <div class="bg-[#1a222c] border border-[#273240] rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-white">🛡️ Max Copyright Shield (Anti-ContentID)</h3>
+              <button type="button" onclick="applyAutoSafeMaxPreset()" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs font-extrabold">⚡ 1-Click Auto-Safe</button>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5 text-xs">
+              <label class="flex items-center gap-2 bg-[#121820] border border-[#273240] rounded-xl px-3 py-2">
+                <input id="flipVideoChk" type="checkbox" checked onchange="onVisualSettingChange()" class="w-4 h-4 accent-emerald-500" />
+                <span>🪞 Mirror Flip</span>
+              </label>
+              <label class="flex items-center gap-2 bg-[#121820] border border-[#273240] rounded-xl px-3 py-2">
+                <input id="antiScanChk" type="checkbox" checked onchange="onVisualSettingChange()" class="w-4 h-4 accent-emerald-500" />
+                <span>⚡ Anti-Scan Pulse</span>
+              </label>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+              <div>
+                <div class="flex justify-between mb-1"><span class="text-slate-400">🔍 Zoom</span><span id="zoomVal" class="font-mono text-emerald-400">106%</span></div>
+                <input id="zoomSlider" type="range" min="100" max="135" step="1" value="106" oninput="onVisualSettingChange()" class="w-full" />
+              </div>
+              <div>
+                <div class="flex justify-between mb-1"><span class="text-slate-400">⏩ Speed</span><span id="vidSpeedVal" class="font-mono text-sky-400">1.03x</span></div>
+                <input id="vidSpeedSlider" type="range" min="0.85" max="1.25" step="0.01" value="1.03" oninput="onVisualSettingChange()" class="w-full" />
+              </div>
+              <div>
+                <div class="flex justify-between mb-1"><span class="text-slate-400">☀️ Bright</span><span id="brightVal" class="font-mono text-amber-400">103%</span></div>
+                <input id="brightSlider" type="range" min="80" max="125" step="1" value="103" oninput="onVisualSettingChange()" class="w-full" />
+              </div>
+              <div>
+                <div class="flex justify-between mb-1"><span class="text-slate-400">🌗 Contrast</span><span id="contrastVal" class="font-mono text-purple-400">104%</span></div>
+                <input id="contrastSlider" type="range" min="80" max="130" step="1" value="104" oninput="onVisualSettingChange()" class="w-full" />
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. Interactive Drag & Resize Blur Box -->
+          <div class="bg-[#1a222c] border border-[#273240] rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-sm font-bold text-white">🌫️ 2. Interactive Drag &amp; Resize Blur Box (မူရင်းစာတန်း ဝါးဖျောက်ဘား)</h3>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="resetBlurBoxDefault()" class="px-2 py-1 rounded-lg bg-[#121820] border border-[#2d3b4b] text-[10px] font-bold text-slate-300">↺ Reset</button>
+                <label class="inline-flex items-center gap-2 text-xs font-bold text-emerald-300">
+                  <input id="blurEnableChk" type="checkbox" checked onchange="onVisualSettingChange()" class="w-4 h-4 accent-emerald-500" />
+                  <span>ဖွင့်မည်</span>
+                </label>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
+              <div>
+                <div class="flex justify-between mb-1"><span class="text-slate-400">↔️ X</span><span id="blurXVal" class="font-mono text-sky-400">50%</span></div>
+                <input id="blurXSlider" type="range" min="0" max="100" step="1" value="50" oninput="onVisualSettingChange()" class="w-full" />
+              </div>
+              <div>
+                <div class="flex justify-between mb-1"><span class="text-slate-400">↕️ Y</span><span id="blurYVal" class="font-mono text-sky-400">84%</span></div>
+                <input id="blurYSlider" type="range" min="5" max="98" step="1" value="84" oninput="onVisualSettingChange()" class="w-full" />
+              </div>
+              <div>
+                <div class="flex justify-between mb-1"><span class="text-slate-400">📏 အကျယ်</span><span id="blurWVal" class="font-mono text-emerald-400">92%</span></div>
+                <input id="blurWSlider" type="range" min="20" max="100" step="1" value="92" oninput="onVisualSettingChange()" class="w-full" />
+              </div>
+              <div>
+                <div class="flex justify-between mb-1"><span class="text-slate-400">📐 အမြင့်</span><span id="blurHVal" class="font-mono text-emerald-400">11%</span></div>
+                <input id="blurHSlider" type="range" min="4" max="30" step="1" value="11" oninput="onVisualSettingChange()" class="w-full" />
+              </div>
+              <div>
+                <div class="flex justify-between mb-1"><span class="text-slate-400">💧 ဝါးနှုန်း</span><span id="blurPxVal" class="font-mono text-amber-400">16px</span></div>
+                <input id="blurPxSlider" type="range" min="4" max="36" step="1" value="16" oninput="onVisualSettingChange()" class="w-full" />
+              </div>
+              <div>
+                <label class="block text-slate-400 mb-1">🏷️ Watermark</label>
+                <input id="watermarkInput" type="text" value="@galaxyteam51" oninput="onVisualSettingChange()" class="w-full bg-[#121820] border border-[#2d3b4b] rounded-lg px-2.5 py-1 text-xs text-white outline-none" />
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. Animated Subtitles & Audio Mixer -->
+          <div class="bg-[#1a222c] border border-[#273240] rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-white">💬 မြန်မာစာတန်းထိုး &amp; 🔊 Export အသံရောစပ်မှု</h3>
+              <label class="inline-flex items-center gap-2 text-xs font-bold text-emerald-300">
+                <input id="subEnableChk" type="checkbox" checked onchange="onVisualSettingChange()" class="w-4 h-4 accent-emerald-500" />
+                <span>စာတန်းပြမည်</span>
+              </label>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div>
+                <label for="subStyleSelect" class="block text-slate-400 mb-1">🎨 3. Animated Subtitle စတိုင်</label>
+                <select id="subStyleSelect" onchange="onVisualSettingChange()" class="w-full bg-[#121820] border border-[#2d3b4b] rounded-xl px-3 py-1.5 text-xs text-white outline-none">
+                  <option value="pill" selected>Dark Pill Box (အနက်ခံဘောင်)</option>
+                  <option value="pop_in">✨ Pop-In Scale (ခုန်ထွက်စာတန်း)</option>
+                  <option value="karaoke">🎤 Highlight Karaoke (စကားလုံးလိုက်လင်း)</option>
+                  <option value="neon_cinema">🎬 Neon Cinema (ရုပ်ရှင်မီးလင်း)</option>
+                  <option value="yellow">Classic Yellow Stroke (အဝါရောင်)</option>
+                  <option value="tealglow">Teal Glow (စိမ်းပြာလင်း)</option>
+                </select>
+              </div>
+              <div>
+                <div class="flex justify-between mb-1"><span class="text-slate-400">⏱️ Voice-End Hold Buffer</span><span id="subHoldVal" class="font-mono text-emerald-400">+0.25s</span></div>
+                <input id="subHoldSlider" type="range" min="0" max="0.8" step="0.05" value="0.25" oninput="onVisualSettingChange()" class="w-full" />
+              </div>
+              <div>
+                <div class="flex justify-between mb-1"><span class="text-slate-400">↕️ စာတန်းအမြင့်</span><span id="subYVal" class="font-mono text-sky-400">84%</span></div>
+                <input id="subYSlider" type="range" min="20" max="95" step="1" value="84" oninput="onVisualSettingChange()" class="w-full" />
+              </div>
+              <div>
+                <div class="flex justify-between mb-1"><span class="text-slate-400">🔤 စာလုံးအရွယ်</span><span id="subSizeVal" class="font-mono text-emerald-400">34px</span></div>
+                <input id="subSizeSlider" type="range" min="18" max="64" step="1" value="34" oninput="onVisualSettingChange()" class="w-full" />
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-[#24303e] text-xs">
+              <div>
+                <label class="block text-slate-400 mb-1">🔊 Export အသံရင်းမြစ်</label>
+                <select id="exportAudioSourceSelect" onchange="state.exportAudioSource = this.value" class="w-full bg-[#121820] border border-[#2d3b4b] rounded-xl px-2.5 py-1.5 text-white outline-none">
+                  <option value="burmese_bgm">🎙️ မြန်မာအသံ + BGM</option>
+                  <option value="original">🎬 မူရင်းဗီဒီယိုအသံ</option>
+                  <option value="mute">🔇 အသံပိတ်</option>
+                </select>
+              </div>
+              <div>
+                <div class="flex justify-between mb-1"><span class="text-slate-400">🎙️ မြန်မာအသံ Vol</span><span id="voiceVolVal" class="font-mono text-emerald-400">105%</span></div>
+                <input id="voiceVolSlider" type="range" min="50" max="150" step="5" value="105" oninput="onVisualSettingChange()" class="w-full" />
+              </div>
+              <div>
+                <div class="flex justify-between mb-1"><span class="text-slate-400">🎵 BGM Vol</span><span id="exportBgmVolVal" class="font-mono text-sky-400">70%</span></div>
+                <input id="exportBgmVolSlider" type="range" min="0" max="150" step="5" value="70" oninput="syncBgmVolumeSliders(this.value)" class="w-full" />
+              </div>
+            </div>
+          </div>
+
+          <!-- SEO Generator -->
+          <div class="bg-[#1a222c] border border-[#273240] rounded-2xl p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-sm font-bold text-white">🚀 Viral Title, Description &amp; Hashtags</h3>
+              <button type="button" id="genSeoBtn" onclick="generateViralSeoMetadata()" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-rose-500 text-slate-950 text-xs font-extrabold">✨ AI ခေါင်းစဉ်ရေးမည်</button>
+            </div>
+            <div id="seoOutputBox" class="hidden space-y-2">
+              <textarea id="seoResultTextarea" rows="5" class="w-full bg-[#121820] border border-[#2d3b4b] rounded-xl p-3 text-xs text-slate-200 outline-none"></textarea>
+              <button type="button" onclick="copySeoOutput()" class="px-3 py-1.5 rounded-lg bg-[#121820] border border-[#2d3b4b] text-xs font-bold text-emerald-300">📋 Copy ကူးမည်</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: ENGINE SETUP -->
+    <section id="tab-engine" class="tab-panel hidden space-y-5">
+      <div class="bg-[#1a222c] border border-[#273240] rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-sm sm:text-base font-bold text-white">☁️ 24/7 Cloud &amp; Local Burmese AI Voice Server (Edge-TTS)</h2>
+          <span id="setupTabConnBadge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-[#121820] text-slate-400 border border-[#2c3947]">စစ်ဆေးနေသည်</span>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <input id="serverUrlInput" type="url" value="https://galaxyteam51-tts.onrender.com" onchange="saveServerUrl(this.value)" class="flex-1 bg-[#121820] border border-[#2c3947] rounded-xl px-4 py-3 text-xs sm:text-sm font-mono text-white outline-none" />
+          <button type="button" onclick="resetToCloudServerUrl()" class="px-3.5 py-3 rounded-xl bg-[#121820] border border-sky-500/40 text-sky-300 text-xs font-bold">☁️ Cloud Link</button>
+          <button type="button" onclick="checkLocalServerHealth(true)" class="px-5 py-3 rounded-xl bg-emerald-500 text-slate-950 text-xs sm:text-sm font-extrabold">🔌 ချိတ်ဆက်မှုစစ်ဆေးမည်</button>
+        </div>
+        <div id="setupServerGuide" class="text-xs text-slate-300 bg-[#121820] border border-[#273240] rounded-xl p-3"></div>
+      </div>
+
+      <div class="bg-[#1a222c] border border-[#273240] rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-sm sm:text-base font-bold text-white">🔑 Gemini API Key (ဇာတ်ညွှန်းထုတ်ခြင်း &amp; Gemini Voice အတွက်)</h2>
+          <span id="geminiKeyStatusBadge" class="text-xs font-semibold text-emerald-300 bg-emerald-500/10 px-3 py-1 rounded-full border border-emerald-500/30">Auto-Configured</span>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <input id="geminiApiKeyInput" type="password" placeholder="AIzaSy... (ကိုယ်ပိုင် Key ထည့်လိုပါက ဒီမှာထည့်ပါ)" onchange="saveGeminiApiKey(this.value)" class="flex-1 bg-[#121820] border border-[#2c3947] rounded-xl px-4 py-3 text-xs sm:text-sm font-mono text-white outline-none" />
+          <button type="button" onclick="testGeminiApiKey()" class="px-5 py-3 rounded-xl bg-sky-500 text-slate-950 text-xs sm:text-sm font-extrabold">🔌 Key စစ်ဆေးမည်</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const DEFAULT_CLOUD_SERVER_URL = 'https://galaxyteam51-tts.onrender.com';
+    const STORAGE_KEY_SERVER = 'galaxyteam51_server_url_v2';
+    const STORAGE_KEY_GEMINI = 'galaxyteam51_gemini_key_v2';
+    const STORAGE_KEY_VENGINE = 'galaxyteam51_voice_engine_v2';
+    const STORAGE_KEY_PROJECT = 'galaxyteam51_project_autosave_v2';
+
+    const GEMINI_API_KEY = '';
+    const GEMINI_TEXT_MODELS = ['gemini-2.5-flash', 'gemini-3-flash-preview'];
+    const GEMINI_TTS_MODELS = ['gemini-2.5-flash-preview-tts'];
+    const CHUNK_DURATION_SEC = 55;
+
+    const BURMESE_VOICE_PRESETS = [
+      { id: 'recap_m_fast', label: '📖 Recap ယောက်ျားလေး (သွက်လက် — Thiha)', voice: 'my-MM-ThihaNeural', geminiVoice: 'Puck', speed: 14, pitch: 2 },
+      { id: 'recap_f_fast', label: '📖 Recap မိန်းကလေး (ကြည်လင် — Nilar)', voice: 'my-MM-NilarNeural', geminiVoice: 'Aoede', speed: 12, pitch: 2 },
+      { id: 'hero_male', label: '🦸‍♂️ မင်းသား / လူငယ် (တည်ကြည် — Thiha)', voice: 'my-MM-ThihaNeural', geminiVoice: 'Charon', speed: 4, pitch: 4 },
+      { id: 'heroine_female', label: '👸 မင်းသမီး / လူငယ်မ (ချိုသာ — Nilar)', voice: 'my-MM-NilarNeural', geminiVoice: 'Kore', speed: 2, pitch: 5 },
+      { id: 'villain_male', label: '🦹‍♂️ ဗီလိန် / လူဆိုး (သြဇာအာဏာ — Thiha)', voice: 'my-MM-ThihaNeural', geminiVoice: 'Fenrir', speed: -4, pitch: -12 },
+      { id: 'villain_female', label: '🦹‍♀️ ဗီလိန်မ / မိထွေး (ထက်မြက် — Nilar)', voice: 'my-MM-NilarNeural', geminiVoice: 'Leda', speed: 6, pitch: -4 },
+      { id: 'elder_male', label: '👴 အဘိုး / ဆရာကြီး (လေးနက် — Thiha)', voice: 'my-MM-ThihaNeural', geminiVoice: 'Orus', speed: -10, pitch: -16 },
+      { id: 'elder_female', label: '👵 အဘွား / အမေ (နွေးထွေး — Nilar)', voice: 'my-MM-NilarNeural', geminiVoice: 'Gacrux', speed: -8, pitch: -8 },
+      { id: 'kid_boy', label: '👦 ကလေး (ယောက်ျားလေး — Thiha)', voice: 'my-MM-ThihaNeural', geminiVoice: 'Puck', speed: 10, pitch: 18 },
+      { id: 'kid_girl', label: '👧 ကလေး (မိန်းကလေး — Nilar)', voice: 'my-MM-NilarNeural', geminiVoice: 'Leda', speed: 8, pitch: 16 },
+      { id: 'horror_narrator', label: '👻 သရဲပုံပြင် ပြောသူ (နက်ရှိုင်း — Thiha)', voice: 'my-MM-ThihaNeural', geminiVoice: 'Algenib', speed: -8, pitch: -14 },
+      { id: 'comedy_energetic', label: '🤣 ဟာသ / စနောက်သူ (မြူးကြွ — Nilar)', voice: 'my-MM-NilarNeural', geminiVoice: 'Zephyr', speed: 18, pitch: 8 }
+    ];
+
+    const TIMELINE_COLORS = [
+      'bg-emerald-400 border-emerald-200',
+      'bg-sky-400 border-sky-200',
+      'bg-amber-400 border-amber-200',
+      'bg-rose-400 border-rose-200',
+      'bg-purple-400 border-purple-200',
+      'bg-teal-400 border-teal-200'
+    ];
+
+    const state = {
+      serverUrl: DEFAULT_CLOUD_SERVER_URL,
+      serverOnline: false,
+      serverHasSeparate: false,
+      serverHasYtdlp: false,
+      voiceEngine: 'edge_server',
+      userGeminiKey: '',
+      mode: 'recap',
+      coverage: '100',
+      videoLoaded: false,
+      videoUrl: '',
+      videoDuration: 0,
+      videoWidth: 720,
+      videoHeight: 1280,
+      originalAudioBuffer: null,
+      waveformPeaks: [],
+      tab1AudioMode: 'burmese_bgm',
+      tab1Playing: false,
+      bgmBuffer: null,
+      bgmAudioUrl: '',
+      bgmVolume: 0.70,
+      autoDuckDb: 12,
+      scenes: [],
+      globalOffsetSec: 0,
+      narratorPresetId: 'recap_m_fast',
+      narratorSpeedOffset: 0,
+      narratorPitchOffset: 0,
+      castPresets: {},
+      autoFitSpeed: true,
+      isBatchGenerating: false,
+      cancelBatchFlag: false,
+      masterVoiceBuffer: null,
+      masterVoiceUrl: '',
+      masterVoiceDuration: 0,
+      aspectRatio: '9:16',
+      frameFitMode: 'fill',
+      exportAudioSource: 'burmese_bgm',
+      voiceVolume: 1.05,
+      isPlaying: false,
+      isExporting: false,
+      exportRecorder: null,
+      exportChunks: [],
+      sfxCues: [],
+      selectedTimelineSceneIdx: -1,
+      wakeLockSentinel: null,
+      isDraggingBlur: false,
+      blurDragMode: 'move',
+      blurDragStartX: 0,
+      blurDragStartY: 0,
+      blurInitX: 50,
+      blurInitY: 84,
+      blurInitW: 92,
+      blurInitH: 11
+    };
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+      const colors = {
+        ok: 'bg-emerald-950/95 border-emerald-500 text-emerald-200',
+        warn: 'bg-amber-950/95 border-amber-500 text-amber-200',
+        err: 'bg-rose-950/95 border-rose-500 text-rose-200',
+        info: 'bg-slate-900/95 border-sky-500 text-sky-200'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-xl border text-xs sm:text-sm font-bold shadow-xl transition-all duration-300 ${colors[type] || colors.info}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+      }, 3600);
+    }
+
+    function openModal(title, bodyHtml, actionsHtml = '') {
+      const modal = document.getElementById('appModal');
+      if (!modal) return;
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalBody').innerHTML = bodyHtml;
+      document.getElementById('modalActions').innerHTML = actionsHtml || '<button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-extrabold">အိုကေ</button>';
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('appModal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function openWelcomeLauncher() {
+      const overlay = document.getElementById('welcomeModeOverlay');
+      if (overlay) {
+        overlay.classList.remove('hidden');
+        overlay.classList.add('flex');
+      }
+    }
+
+    function dismissWelcomeLauncher() {
+      const overlay = document.getElementById('welcomeModeOverlay');
+      if (overlay) {
+        overlay.classList.add('hidden');
+        overlay.classList.remove('flex');
+      }
+    }
+
+    function selectInitialWorkflow(mode) {
+      setProjectMode(mode);
+      dismissWelcomeLauncher();
+    }
+
+    function setProjectMode(mode) {
+      state.mode = mode;
+      const labels = {
+        recap: '📖 Movie Recap ▾',
+        dubbing: '🎭 Dubbing Mode ▾',
+        subtitle: '💬 စာတန်းထိုး ▾',
+        horror: '👻 Horror Stories ▾'
+      };
+      const chip = document.getElementById('headerModeChip');
+      if (chip) chip.textContent = labels[mode] || '📖 Movie Recap ▾';
+
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        const active = btn.getAttribute('data-mode') === mode;
+        btn.className = active
+          ? 'mode-btn p-3 rounded-xl border text-left transition bg-emerald-500/15 border-emerald-500 text-emerald-200'
+          : 'mode-btn p-3 rounded-xl border text-left transition bg-[#121820] border-[#273240] text-slate-400 hover:text-white';
+      });
+
+      const horrorPanel = document.getElementById('horrorStudioPanel');
+      if (horrorPanel) horrorPanel.classList.toggle('hidden', mode !== 'horror');
+
+      const recapPanel = document.getElementById('recapVoicePanel');
+      const dubPanel = document.getElementById('dubbingCastPanel');
+      if (recapPanel) recapPanel.classList.toggle('hidden', mode === 'dubbing');
+      if (dubPanel) dubPanel.classList.toggle('hidden', mode !== 'dubbing');
+      if (mode === 'dubbing') renderCastMapper();
+      autoSaveProject();
+    }
+
+    function setCoverage(cov) {
+      state.coverage = String(cov);
+      document.querySelectorAll('.cov-btn').forEach(btn => {
+        const active = btn.getAttribute('data-cov') === String(cov);
+        btn.className = active
+          ? 'cov-btn py-2 px-2 rounded-xl border text-center text-xs font-bold bg-emerald-500/15 border-emerald-500 text-emerald-300'
+          : 'cov-btn py-2 px-2 rounded-xl border text-center text-xs font-bold bg-[#121820] border-[#273240] text-slate-400';
+      });
+      autoSaveProject();
+    }
+
+    function setVoiceEngine(engine) {
+      state.voiceEngine = engine === 'gemini_tts' ? 'gemini_tts' : 'edge_server';
+      try { localStorage.setItem(STORAGE_KEY_VENGINE, state.voiceEngine); } catch (e) {}
+      document.querySelectorAll('.vengine-btn').forEach(btn => {
+        const active = btn.getAttribute('data-vengine') === state.voiceEngine;
+        btn.className = active
+          ? 'vengine-btn px-3 py-2.5 rounded-lg border text-left transition bg-emerald-500/15 border-emerald-500 text-emerald-200'
+          : 'vengine-btn px-3 py-2.5 rounded-lg border text-left transition bg-[#1a222c] border-[#2d3b4b] text-slate-300';
+      });
+    }
+
+    function saveServerUrl(url) {
+      let clean = String(url || '').trim().replace(/\/+$/, '');
+      if (!clean || clean.includes('0.0.0.0')) clean = DEFAULT_CLOUD_SERVER_URL;
+      state.serverUrl = clean;
+      try { localStorage.setItem(STORAGE_KEY_SERVER, clean); } catch (e) {}
+    }
+
+    function resetToCloudServerUrl() {
+      saveServerUrl(DEFAULT_CLOUD_SERVER_URL);
+      const inp = document.getElementById('serverUrlInput');
+      if (inp) inp.value = DEFAULT_CLOUD_SERVER_URL;
+      checkLocalServerHealth(true);
+    }
+
+    async function checkLocalServerHealth(notify = false) {
+      const hdrBadge = document.getElementById('headerConnBadge');
+      const tab2Badge = document.getElementById('tab2ServerBadge');
+      const setupBadge = document.getElementById('setupTabConnBadge');
+      const guide = document.getElementById('setupServerGuide');
+      try {
+        const res = await fetch(`${state.serverUrl}/health`, { method: 'GET' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const feats = Array.isArray(data.features) ? data.features : [];
+        state.serverOnline = true;
+        state.serverHasSeparate = feats.includes('separate');
+        state.serverHasYtdlp = feats.includes('ytdlp');
+
+        const ytBadge = document.getElementById('ytdlpStatusBadge');
+        if (ytBadge) {
+          ytBadge.textContent = state.serverHasYtdlp ? '✅ yt-dlp Ready' : '⚠️ Local Server လိုအပ်သည်';
+        }
+
+        if (hdrBadge) hdrBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span><span class="truncate text-emerald-300">Edge-TTS Online</span>';
+        if (tab2Badge) tab2Badge.textContent = '🟢 Edge-TTS Online';
+        if (setupBadge) setupBadge.textContent = '🟢 Server Online';
+        if (guide) guide.textContent = `✅ ချိတ်ဆက်ပြီး: ${state.serverUrl} | Features: ${feats.join(', ') || 'tts'}`;
+        if (notify) showToast('✅ Server ချိတ်ဆက်မှု အောင်မြင်ပါသည်!', 'ok');
+      } catch (e) {
+        state.serverOnline = false;
+        state.serverHasSeparate = false;
+        state.serverHasYtdlp = false;
+        if (hdrBadge) hdrBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-rose-500 shrink-0"></span><span class="truncate text-rose-300">Server Offline</span>';
+        if (tab2Badge) tab2Badge.textContent = '🔴 Server Offline';
+        if (setupBadge) setupBadge.textContent = '🔴 Server Offline';
+        if (guide) guide.textContent = `⚠️ ${state.serverUrl} ချိတ်ဆက်မရသေးပါ (Render Server နိုးလာရန် စက္ကန့် ၂၀ ခန့်စောင့်ပြီး ထပ်နှိပ်ကြည့်ပါ)`;
+        if (notify) showToast('⚠️ Server ချိတ်ဆက်မရသေးပါ', 'warn');
+      }
+    }
+
+    function saveGeminiApiKey(key) {
+      state.userGeminiKey = String(key || '').trim();
+      try { localStorage.setItem(STORAGE_KEY_GEMINI, state.userGeminiKey); } catch (e) {}
+      const badge = document.getElementById('geminiKeyStatusBadge');
+      if (badge) badge.textContent = getActiveGeminiApiKey() ? '✅ Key Ready' : 'Key မထည့်ရသေးပါ';
+    }
+
+    function getActiveGeminiApiKey() {
+      return (state.userGeminiKey || GEMINI_API_KEY || '').trim();
+    }
+
+    async function testGeminiApiKey() {
+      const k = getActiveGeminiApiKey();
+      if (!k) return showToast('⚠️ Gemini API Key အရင်ထည့်ပါ', 'warn');
+      try {
+        await fetchGeminiWithBackoff({ contents: [{ parts: [{ text: 'Reply OK' }] }] });
+        showToast('✅ Gemini API Key အလုပ်လုပ်ပါသည်!', 'ok');
+      } catch (e) {
+        showToast('❌ Key မမှန်ပါ: ' + e.message, 'err');
+      }
+    }
+
+    async function fetchGeminiWithBackoff(payload, models = GEMINI_TEXT_MODELS) {
+      const apiKey = getActiveGeminiApiKey();
+      if (!apiKey) throw new Error('Gemini API Key မထည့်ရသေးပါ (⚙️ Setup တွင် ထည့်ပါ)');
+      let lastErr = null;
+      for (const model of models) {
+        for (let attempt = 0; attempt < 2; attempt++) {
+          try {
+            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            });
+            if (!res.ok) {
+              const errTxt = await res.text();
+              throw new Error(`HTTP ${res.status}: ${errTxt.slice(0, 120)}`);
+            }
+            return await res.json();
+          } catch (err) {
+            lastErr = err;
+            await new Promise(r => setTimeout(r, 800 * (attempt + 1)));
+          }
+        }
+      }
+      throw lastErr || new Error('Gemini API request failed');
+    }
+
+    function cleanSpokenText(txt) {
+      return String(txt || '').replace(/\[.*?\]|\(.*?\)|\*+/g, '').replace(/\s+/g, ' ').trim();
+    }
+
+    function formatTime(sec) {
+      const s = Math.max(0, Math.floor(Number(sec) || 0));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+    }
+
+    function formatTimeDec(sec) {
+      const v = Math.max(0, Number(sec) || 0);
+      const m = Math.floor(v / 60);
+      const s = (v % 60).toFixed(1).padStart(4, '0');
+      return `${String(m).padStart(2, '0')}:${s}`;
+    }
+
+    function formatSrtTime(sec) {
+      const v = Math.max(0, Number(sec) || 0);
+      const h = Math.floor(v / 3600);
+      const m = Math.floor((v % 3600) / 60);
+      const s = Math.floor(v % 60);
+      const ms = Math.round((v - Math.floor(v)) * 1000);
+      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')},${String(ms).padStart(3, '0')}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function triggerBlobDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    }
+
+    function trimAudioBufferSilence(audioCtx, buffer, threshold = 0.008) {
+      const ch = buffer.getChannelData(0);
+      const sr = buffer.sampleRate;
+      let start = 0;
+      let end = ch.length - 1;
+      while (start < end && Math.abs(ch[start]) < threshold) start++;
+      while (end > start && Math.abs(ch[end]) < threshold) end--;
+      start = Math.max(0, start - Math.floor(sr * 0.03));
+      end = Math.min(ch.length - 1, end + Math.floor(sr * 0.05));
+      const len = Math.max(1, end - start + 1);
+      const out = audioCtx.createBuffer(buffer.numberOfChannels, len, sr);
+      for (let c = 0; c < buffer.numberOfChannels; c++) {
+        out.getChannelData(c).set(buffer.getChannelData(c).subarray(start, end + 1));
+      }
+      return out;
+    }
+
+    function audioBufferToWavBlob(buffer) {
+      const numCh = buffer.numberOfChannels;
+      const sr = buffer.sampleRate;
+      const len = buffer.length;
+      const bytesPerSample = 2;
+      const blockAlign = numCh * bytesPerSample;
+      const dataSize = len * blockAlign;
+      const ab = new ArrayBuffer(44 + dataSize);
+      const view = new DataView(ab);
+      const writeStr = (off, str) => { for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i)); };
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + dataSize, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, numCh, true);
+      view.setUint32(24, sr, true);
+      view.setUint32(28, sr * blockAlign, true);
+      view.setUint16(32, blockAlign, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, 'data');
+      view.setUint32(40, dataSize, true);
+
+      let offset = 44;
+      for (let i = 0; i < len; i++) {
+        for (let c = 0; c < numCh; c++) {
+          const sample = Math.max(-1, Math.min(1, buffer.getChannelData(c)[i]));
+          view.setInt16(offset, sample < 0 ? sample * 0x8000 : sample * 0x7FFF, true);
+          offset += 2;
+        }
+      }
+      return new Blob([ab], { type: 'audio/wav' });
+    }
+
+    function pcm16ToWavBlob(base64Pcm, sampleRate = 24000) {
+      const bin = atob(base64Pcm);
+      const dataSize = bin.length;
+      const ab = new ArrayBuffer(44 + dataSize);
+      const view = new DataView(ab);
+      const writeStr = (off, str) => { for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i)); };
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + dataSize, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, 'data');
+      view.setUint32(40, dataSize, true);
+      const bytes = new Uint8Array(ab, 44);
+      for (let i = 0; i < dataSize; i++) bytes[i] = bin.charCodeAt(i);
+      return new Blob([ab], { type: 'audio/wav' });
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      const activePanel = document.getElementById(`tab-${tabId}`);
+      if (activePanel) activePanel.classList.remove('hidden');
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const isTarget = btn.getAttribute('data-tab') === tabId;
+        btn.className = isTarget
+          ? 'tab-btn px-2 py-2 rounded-lg text-[11px] sm:text-xs font-bold transition-all flex items-center justify-center gap-1.5 bg-emerald-500 text-slate-950 shadow'
+          : 'tab-btn px-2 py-2 rounded-lg text-[11px] sm:text-xs font-bold transition-all flex items-center justify-center gap-1.5 text-slate-400 hover:text-white';
+      });
+      if (tabId === 'export') renderPreviewCanvasFrame();
+    }
+
+    /* VIDEO LOADING & WAVEFORM */
+    function initVideoDragAndDrop() {
+      const zone = document.getElementById('videoDropZone');
+      const inp = document.getElementById('videoFileInput');
+      if (inp) {
+        inp.addEventListener('change', e => {
+          if (e.target.files?.[0]) handleVideoFileSelected(e.target.files[0]);
+        });
+      }
+      if (zone) {
+        zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drop-active'); });
+        zone.addEventListener('dragleave', () => zone.classList.remove('drop-active'));
+        zone.addEventListener('drop', e => {
+          e.preventDefault();
+          zone.classList.remove('drop-active');
+          if (e.dataTransfer.files?.[0]) handleVideoFileSelected(e.dataTransfer.files[0]);
+        });
+      }
+
+      document.getElementById('srtFileInput')?.addEventListener('change', e => {
+        if (e.target.files?.[0]) importSrtSubtitleFile(e.target.files[0]);
+      });
+      document.getElementById('horrorImagesInput')?.addEventListener('change', e => {
+        if (e.target.files?.length) handleCustomHorrorImages(e.target.files);
+      });
+      document.getElementById('customBgmFileInput')?.addEventListener('change', e => {
+        if (e.target.files?.[0]) handleCustomBgmUpload(e.target.files[0]);
+      });
+      document.getElementById('projectLoadInput')?.addEventListener('change', e => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = () => {
+          try {
+            applyLoadedProjectData(JSON.parse(r.result));
+            showToast('📂 Project ပြန်ဖွင့်ပြီးပါပြီ!', 'ok');
+          } catch (err) {
+            showToast('❌ JSON ဖိုင်မမှန်ပါ', 'err');
+          }
+        };
+        r.readAsText(f);
+      });
+    }
+
+    async function handleVideoFileSelected(file) {
+      if (state.videoUrl) URL.revokeObjectURL(state.videoUrl);
+      state.videoUrl = URL.createObjectURL(file);
+      const vid = document.getElementById('editSourceVideo');
+      const fVid = document.getElementById('frameExtractorVideo');
+      vid.src = state.videoUrl;
+      fVid.src = state.videoUrl;
+
+      await new Promise(resolve => { vid.onloadedmetadata = resolve; });
+      state.videoLoaded = true;
+      state.videoDuration = vid.duration || 10;
+      state.videoWidth = vid.videoWidth || 720;
+      state.videoHeight = vid.videoHeight || 1280;
+
+      document.getElementById('sourceVideoBadge').textContent = `🎞️ ${file.name} (${formatTime(state.videoDuration)})`;
+      document.getElementById('tab1SyncPlayerCard').classList.remove('hidden');
+      document.getElementById('canvasEmptyOverlay')?.classList.add('hidden');
+      document.getElementById('tab1TimeLabel').textContent = `00:00 / ${formatTime(state.videoDuration)}`;
+      document.getElementById('previewTimeLabel').textContent = `00:00 / ${formatTime(state.videoDuration)}`;
+
+      try {
+        const arr = await file.arrayBuffer();
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        state.originalAudioBuffer = await ctx.decodeAudioData(arr);
+        await ctx.close();
+        computeWaveformPeaks();
+      } catch (e) {}
+
+      drawWaveformCanvas();
+      renderPreviewCanvasFrame();
+      showToast('✅ ဗီဒီယိုဖိုင် ထည့်သွင်းပြီးပါပြီ!', 'ok');
+    }
+
+    function extractHttpUrlFromText(raw) {
+      const m = String(raw || '').match(/https?:\/\/[^\s\]"'<>]+/i);
+      return m ? m[0].trim() : '';
+    }
+
+    function handleSearchOrDownloadAction() {
+      const val = (document.getElementById('videoSearchOrUrlInput')?.value || '').trim();
+      if (!val) return;
+      if (extractHttpUrlFromText(val)) {
+        downloadVideoFromLink();
+      } else {
+        searchVideosInApp();
+      }
+    }
+
+    function quickSearchVideos(keyword) {
+      const inp = document.getElementById('videoSearchOrUrlInput');
+      if (inp) inp.value = keyword;
+      searchVideosInApp();
+    }
+
+    async function searchVideosInApp() {
+      const raw = (document.getElementById('videoSearchOrUrlInput')?.value || '').trim();
+      if (!raw) return showToast('⚠️ ရှာလိုသော စာသား ရိုက်ထည့်ပါ', 'warn');
+      if (extractHttpUrlFromText(raw)) return downloadVideoFromLink();
+
+      const btn = document.getElementById('searchVideoBtn');
+      const note = document.getElementById('videoSearchStatusNote');
+      const grid = document.getElementById('videoSearchResultsGrid');
+
+      btn.disabled = true;
+      btn.textContent = '⏳ ရှာနေသည်...';
+      note.classList.remove('hidden');
+      note.textContent = `🔍 "${raw}" အတွက် ဗီဒီယိုများ ရှာဖွေနေပါသည်...`;
+
+      try {
+        const res = await fetch(`${state.serverUrl}/search_videos?q=${encodeURIComponent(raw)}&limit=8`);
+        if (!res.ok) {
+          const errTxt = await res.text();
+          throw new Error(errTxt || `HTTP ${res.status}`);
+        }
+        const data = await res.json();
+        const list = Array.isArray(data.results) ? data.results : [];
+        if (!list.length) {
+          note.textContent = '⚠️ ဗီဒီယို မတွေ့ပါ — တခြား Keyword ပြောင်းရှာကြည့်ပါ';
+          grid.classList.add('hidden');
+          return;
+        }
+        note.classList.add('hidden');
+        grid.classList.remove('hidden');
+        grid.classList.add('grid');
+        grid.innerHTML = list.map(v => `
+          <div class="bg-[#1a222c] border border-[#273240] rounded-xl overflow-hidden flex flex-col justify-between">
+            <div class="relative aspect-video bg-black">
+              ${v.thumbnail ? `<img src="${escapeHtml(v.thumbnail)}" class="w-full h-full object-cover" />` : ''}
+              <span class="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded bg-black/80 text-[10px] font-mono text-white">${escapeHtml(v.duration || '')}</span>
+            </div>
+            <div class="p-2.5 space-y-2 flex-1 flex flex-col justify-between">
+              <div class="text-[11px] font-bold text-slate-200 line-clamp-2">${escapeHtml(v.title)}</div>
+              <button type="button" onclick="downloadVideoFromLink('${escapeHtml(v.url)}')" class="w-full py-1.5 px-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-[11px] font-extrabold">⬇️ ဒေါင်းပြီး Editor ထဲထည့်မည်</button>
+            </div>
+          </div>
+        `).join('');
+      } catch (err) {
+        note.textContent = `❌ ရှာမရပါ: Server တွင် yt-dlp သွင်းထားရန် လိုအပ်ပါသည်။ (${err.message.slice(0, 90)})`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '🔍 ရှာမည်';
+      }
+    }
+
+    async function downloadVideoFromLink(overrideUrl = '') {
+      const raw = overrideUrl || (document.getElementById('videoSearchOrUrlInput')?.value || '').trim();
+      const cleanUrl = extractHttpUrlFromText(raw);
+      if (!cleanUrl) return showToast('⚠️ RedNote / TikTok / YouTube / Douyin Link အရင်ထည့်ပါ', 'warn');
+
+      const btn = document.getElementById('directDownloadUrlBtn');
+      const note = document.getElementById('videoSearchStatusNote');
+      btn.disabled = true;
+      btn.textContent = '⏳ ဒေါင်းနေသည်...';
+      note.classList.remove('hidden');
+      note.textContent = `⬇️ ဗီဒီယို ဒေါင်းလုပ်ဆွဲနေပါသည် (${cleanUrl}) — စက္ကန့်အနည်းငယ် စောင့်ပေးပါ...`;
+
+      try {
+        const fd = new FormData();
+        fd.append('url', cleanUrl);
+        const res = await fetch(`${state.serverUrl}/download_video`, { method: 'POST', body: fd });
+        if (!res.ok) {
+          let detail = `HTTP ${res.status}`;
+          try { const j = await res.json(); detail = j.detail || detail; } catch (e) {}
+          throw new Error(detail);
+        }
+        const blob = await res.blob();
+        const file = new File([blob], `galaxyteam51_${Date.now()}.mp4`, { type: 'video/mp4' });
+        await handleVideoFileSelected(file);
+        note.textContent = '✅ ဗီဒီယို ဒေါင်းလုပ်ဆွဲပြီး Editor ထဲ အလိုအလျောက် ထည့်သွင်းပြီးပါပြီ!';
+        showToast('🎉 ဗီဒီယို ဒေါင်းပြီး Editor ထဲ ထည့်ပြီးပါပြီ!', 'ok');
+      } catch (err) {
+        note.textContent = `❌ ဒေါင်းမရပါ: ${err.message}`;
+        showToast('❌ ' + err.message, 'err');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '⬇️ ဒေါင်းပြီးထည့်မည်';
+      }
+    }
+
+    function computeWaveformPeaks() {
+      const buf = state.originalAudioBuffer;
+      if (!buf) return;
+      const ch = buf.getChannelData(0);
+      const bins = 240;
+      const step = Math.max(1, Math.floor(ch.length / bins));
+      const peaks = [];
+      for (let i = 0; i < bins; i++) {
+        let max = 0;
+        const base = i * step;
+        for (let j = 0; j < step && base + j < ch.length; j += 8) {
+          const v = Math.abs(ch[base + j]);
+          if (v > max) max = v;
+        }
+        peaks.push(max);
+      }
+      state.waveformPeaks = peaks;
+    }
+
+    function drawWaveformCanvas() {
+      const canvas = document.getElementById('waveformCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;
+      const H = canvas.height;
+      ctx.fillStyle = '#090d12';
+      ctx.fillRect(0, 0, W, H);
+
+      const peaks = state.waveformPeaks;
+      if (peaks.length) {
+        const bw = W / peaks.length;
+        ctx.fillStyle = '#38bdf8';
+        peaks.forEach((p, i) => {
+          const bh = Math.max(4, p * (H * 0.85));
+          ctx.fillRect(i * bw + 1, (H - bh) / 2, Math.max(1, bw - 2), bh);
+        });
+      }
+
+      const vid = document.getElementById('editSourceVideo');
+      if (vid && state.videoDuration > 0) {
+        const px = ((vid.currentTime || 0) / state.videoDuration) * W;
+        ctx.fillStyle = '#10b981';
+        ctx.fillRect(px, 0, 2, H);
+      }
+    }
+
+    function toggleTab1SyncPlay() {
+      const vid = document.getElementById('editSourceVideo');
+      const btn = document.getElementById('tab1PlayBtn');
+      if (!vid || !state.videoLoaded) return;
+      if (state.tab1Playing) {
+        state.tab1Playing = false;
+        vid.pause();
+        btn.textContent = '▶️ Play';
+        return;
+      }
+      state.tab1Playing = true;
+      btn.textContent = '⏸️ Pause';
+      vid.muted = state.tab1AudioMode !== 'original_only';
+      vid.play().catch(() => {});
+      const step = () => {
+        if (!state.tab1Playing) return;
+        document.getElementById('tab1TimeLabel').textContent = `${formatTime(vid.currentTime)} / ${formatTime(state.videoDuration)}`;
+        drawWaveformCanvas();
+        if (vid.ended) {
+          state.tab1Playing = false;
+          btn.textContent = '▶️ Play';
+          return;
+        }
+        requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }
+
+    /* AUDIO SLICE & KEYFRAMES */
+    async function buildAudioSliceBase64(startSec, endSec) {
+      const srcBuf = state.originalAudioBuffer;
+      if (!srcBuf) return '';
+      const targetSr = 16000;
+      const dur = Math.max(0.5, endSec - startSec);
+      const offline = new OfflineAudioContext(1, Math.ceil(dur * targetSr), targetSr);
+      const src = offline.createBufferSource();
+      src.buffer = srcBuf;
+      src.connect(offline.destination);
+      src.start(0, startSec, dur);
+      const rendered = await offline.startRendering();
+      const wavBlob = audioBufferToWavBlob(rendered);
+      const ab = await wavBlob.arrayBuffer();
+      const bytes = new Uint8Array(ab);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i += 8192) {
+        bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
+      }
+      return btoa(bin);
+    }
+
+    async function extractChunkKeyframes(startSec, endSec, count = 8) {
+      const fVid = document.getElementById('frameExtractorVideo');
+      if (!fVid || !state.videoLoaded) return [];
+      const canvas = document.createElement('canvas');
+      canvas.width = 320;
+      canvas.height = 180;
+      const ctx = canvas.getContext('2d');
+      const frames = [];
+      for (let i = 0; i < count; i++) {
+        const t = startSec + ((endSec - startSec) * (i + 0.5)) / count;
+        await new Promise(resolve => {
+          fVid.onseeked = resolve;
+          fVid.currentTime = Math.min(state.videoDuration - 0.1, Math.max(0, t));
+        });
+        ctx.drawImage(fVid, 0, 0, canvas.width, canvas.height);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.65);
+        frames.push({ time: t, base64: dataUrl.split(',')[1] });
+      }
+      return frames;
+    }
+
+    /* TIMED AI SCRIPT & DUAL TRANSCRIPT EXTRACTOR */
+    async function generateTimedAiScript() {
+      if (!state.videoLoaded) return showToast('⚠️ ဗီဒီယိုဖိုင် အရင်တင်ပေးပါ', 'warn');
+      const btn = document.getElementById('generateTimedScriptBtn');
+      const progWrap = document.getElementById('visionProgressWrap');
+      const progText = document.getElementById('visionProgressText');
+      const progPct = document.getElementById('visionProgressPct');
+      const progBar = document.getElementById('visionProgressBar');
+      const hint = (document.getElementById('storyHintInput')?.value || '').trim();
+      const totalDur = Number((state.videoDuration || 60).toFixed(1));
+
+      btn.disabled = true;
+      progWrap.classList.remove('hidden');
+      clearAllSceneAudioUrls();
+      state.scenes = [];
+
+      try {
+        const chunks = [];
+        for (let t = 0; t < totalDur; t += CHUNK_DURATION_SEC) {
+          const end = Math.min(totalDur, Number((t + CHUNK_DURATION_SEC).toFixed(1)));
+          if (end - t >= 1.5 || chunks.length === 0) chunks.push({ start: Number(t.toFixed(1)), end });
+        }
+
+        for (let i = 0; i < chunks.length; i++) {
+          const ch = chunks[i];
+          const pct = Math.round((i / chunks.length) * 95);
+          progPct.textContent = `${pct}%`;
+          progBar.style.width = `${Math.max(8, pct)}%`;
+          progText.textContent = `🔍 အပိုင်း ${i + 1}/${chunks.length} (${formatTime(ch.start)}–${formatTime(ch.end)}) ဖတ်နေသည်...`;
+
+          const audioB64 = await buildAudioSliceBase64(ch.start, ch.end);
+          const frames = await extractChunkKeyframes(ch.start, ch.end, 8);
+          const modeRule = state.mode === 'dubbing'
+            ? 'Translate every spoken line into natural spoken Burmese dialogue with speaker name.'
+            : 'Write engaging natural spoken Burmese storytelling narration matching the scene actions.';
+          const prompt = `Analyze audio and video frames from ${ch.start}s to ${ch.end}s (total ${totalDur}s).
+${modeRule}
+${hint ? `Context: ${hint}` : ''}
+Return ONLY a JSON array:
+[{"start": number, "end": number, "character": "Narrator or Speaker", "text": "Natural spoken Burmese text"}]`;
+
+          const parts = [{ text: prompt }];
+          if (audioB64) parts.push({ inline_data: { mime_type: 'audio/wav', data: audioB64 } });
+          frames.forEach(f => parts.push({ inline_data: { mime_type: 'image/jpeg', data: f.base64 } }));
+
+          const data = await fetchGeminiWithBackoff({
+            contents: [{ parts }],
+            generationConfig: { temperature: 0.35, responseMimeType: 'application/json' }
+          });
+
+          const raw = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('\n') || '[]';
+          let cleaned = raw.replace(/```(?:json)?\s*([\s\S]*?)```/i, '$1').trim();
+          const aS = cleaned.indexOf('[');
+          const aE = cleaned.lastIndexOf(']');
+          if (aS !== -1 && aE > aS) cleaned = cleaned.slice(aS, aE + 1);
+          const arr = JSON.parse(cleaned);
+          if (Array.isArray(arr)) {
+            arr.forEach((it, idx) => {
+              const txt = cleanSpokenText(it.text || '');
+              if (!txt) return;
+              const s = Math.max(ch.start, Math.min(totalDur - 0.3, Number(it.start) || ch.start));
+              const e = Math.max(s + 0.6, Math.min(totalDur, Number(it.end) || (s + 2.5)));
+              state.scenes.push({
+                id: 'sc_' + Date.now() + '_' + idx,
+                start: Number(s.toFixed(1)),
+                end: Number(e.toFixed(1)),
+                character: String(it.character || 'Narrator').trim(),
+                originalText: '',
+                text: txt,
+                imagePrompt: '',
+                imageUrl: '',
+                imageObj: null,
+                audioBlob: null,
+                audioUrl: '',
+                trimmedBuffer: null,
+                trimmedDuration: 0,
+                spokenStart: null,
+                spokenEnd: null,
+                actualDuration: 0,
+                fitRate: 1.0,
+                status: 'idle'
+              });
+            });
+          }
+        }
+
+        state.scenes.sort((a, b) => a.start - b.start);
+        progPct.textContent = '100%';
+        progBar.style.width = '100%';
+        progText.textContent = `✅ ဇာတ်ညွှန်း (${state.scenes.length}) ကြောင်း ထုတ်ယူပြီးပါပြီ!`;
+        renderTimedScenes();
+        renderCastMapper();
+        renderSceneAudioRows();
+        renderVisualTimeline();
+        autoSaveProject();
+        showToast(`✅ Scene (${state.scenes.length}) ခု ရရှိပါပြီ!`, 'ok');
+      } catch (err) {
+        showToast('❌ ' + err.message, 'err');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function extractOriginalTranscriptAndBurmese() {
+      if (!state.videoLoaded) return showToast('⚠️ ဗီဒီယိုဖိုင် အရင်တင်ပေးပါ', 'warn');
+      const btn = document.getElementById('extractTranscriptBtn');
+      const progWrap = document.getElementById('visionProgressWrap');
+      const progText = document.getElementById('visionProgressText');
+      const progPct = document.getElementById('visionProgressPct');
+      const progBar = document.getElementById('visionProgressBar');
+      const hint = (document.getElementById('storyHintInput')?.value || '').trim();
+      const totalDur = Number((state.videoDuration || 60).toFixed(1));
+
+      btn.disabled = true;
+      btn.textContent = '⏳ မူရင်းအသံ + မြန်မာဘာသာပြန် ထုတ်နေသည်...';
+      progWrap.classList.remove('hidden');
+      clearAllSceneAudioUrls();
+      state.scenes = [];
+
+      try {
+        const chunks = [];
+        for (let t = 0; t < totalDur; t += CHUNK_DURATION_SEC) {
+          const end = Math.min(totalDur, Number((t + CHUNK_DURATION_SEC).toFixed(1)));
+          if (end - t >= 1.5 || chunks.length === 0) chunks.push({ start: Number(t.toFixed(1)), end });
+        }
+
+        for (let i = 0; i < chunks.length; i++) {
+          const ch = chunks[i];
+          const pct = Math.round((i / chunks.length) * 95);
+          progPct.textContent = `${pct}%`;
+          progBar.style.width = `${Math.max(8, pct)}%`;
+          progText.textContent = `📜 အပိုင်း ${i + 1}/${chunks.length} မူရင်းစကား + မြန်မာဘာသာပြန် ဖတ်နေသည်...`;
+
+          const audioB64 = await buildAudioSliceBase64(ch.start, ch.end);
+          const frames = await extractChunkKeyframes(ch.start, ch.end, 8);
+          const prompt = `Transcribe EVERY spoken line from ${ch.start}s to ${ch.end}s in its ORIGINAL language AND provide a natural spoken Burmese translation.
+${hint ? `Context: ${hint}` : ''}
+Return ONLY a JSON array:
+[{"start": number, "end": number, "character": "Speaker", "originalText": "Exact original text", "burmeseText": "Natural Burmese translation"}]`;
+
+          const parts = [{ text: prompt }];
+          if (audioB64) parts.push({ inline_data: { mime_type: 'audio/wav', data: audioB64 } });
+          frames.forEach(f => parts.push({ inline_data: { mime_type: 'image/jpeg', data: f.base64 } }));
+
+          const data = await fetchGeminiWithBackoff({
+            contents: [{ parts }],
+            generationConfig: { temperature: 0.25, responseMimeType: 'application/json' }
+          });
+
+          const raw = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('\n') || '[]';
+          let cleaned = raw.replace(/```(?:json)?\s*([\s\S]*?)```/i, '$1').trim();
+          const aS = cleaned.indexOf('[');
+          const aE = cleaned.lastIndexOf(']');
+          if (aS !== -1 && aE > aS) cleaned = cleaned.slice(aS, aE + 1);
+          const arr = JSON.parse(cleaned);
+
+          if (Array.isArray(arr)) {
+            arr.forEach((it, idx) => {
+              const burmese = cleanSpokenText(it.burmeseText || it.text || '');
+              const orig = String(it.originalText || '').trim();
+              if (!burmese && !orig) return;
+              const s = Math.max(ch.start, Math.min(totalDur - 0.3, Number(it.start) || ch.start));
+              const e = Math.max(s + 0.6, Math.min(totalDur, Number(it.end) || (s + 2.5)));
+              state.scenes.push({
+                id: 'sc_bi_' + Date.now() + '_' + idx,
+                start: Number(s.toFixed(1)),
+                end: Number(e.toFixed(1)),
+                character: String(it.character || 'Speaker').trim(),
+                originalText: orig,
+                text: burmese || orig,
+                imagePrompt: '',
+                imageUrl: '',
+                imageObj: null,
+                audioBlob: null,
+                audioUrl: '',
+                trimmedBuffer: null,
+                trimmedDuration: 0,
+                spokenStart: null,
+                spokenEnd: null,
+                actualDuration: 0,
+                fitRate: 1.0,
+                status: 'idle'
+              });
+            });
+          }
+        }
+
+        state.scenes.sort((a, b) => a.start - b.start);
+        progPct.textContent = '100%';
+        progBar.style.width = '100%';
+        progText.textContent = `✅ မူရင်းစကားပြော + မြန်မာဘာသာပြန် (${state.scenes.length}) ကြောင်း ထုတ်ယူပြီးပါပြီ!`;
+        renderDualTranscriptBox();
+        renderTimedScenes();
+        renderCastMapper();
+        renderSceneAudioRows();
+        renderVisualTimeline();
+        autoSaveProject();
+        showToast(`📜 မူရင်းစကား + မြန်မာဘာသာပြန် (${state.scenes.length}) ကြောင်း ရရှိပါပြီ!`, 'ok');
+      } catch (err) {
+        showToast('❌ ' + err.message, 'err');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '📜 1. မူရင်းစကားပြော + မြန်မာဘာသာပြန် ၂ မျိုးထုတ်မည်';
+      }
+    }
+
+    function renderDualTranscriptBox() {
+      const box = document.getElementById('dualTranscriptBox');
+      const list = document.getElementById('dualTranscriptList');
+      if (!box || !list) return;
+      if (!state.scenes.some(s => s.originalText || s.text)) {
+        box.classList.add('hidden');
+        return;
+      }
+      box.classList.remove('hidden');
+      list.innerHTML = state.scenes.map((sc, idx) => `
+        <div class="bg-[#1a222c] border border-[#273240] rounded-lg p-2 space-y-1">
+          <div class="flex items-center justify-between text-[11px] font-mono text-slate-400">
+            <span>#${idx + 1} [${formatTimeDec(sc.start)} → ${formatTimeDec(sc.end)}]</span>
+            <span class="text-sky-300 font-sans font-bold">${escapeHtml(sc.character)}</span>
+          </div>
+          ${sc.originalText ? `<div class="text-amber-200/90 text-[11px]">🗣️ ${escapeHtml(sc.originalText)}</div>` : ''}
+          <div class="text-emerald-300 font-semibold">🇲🇲 ${escapeHtml(sc.text)}</div>
+        </div>
+      `).join('');
+    }
+
+    function downloadOriginalSrt() {
+      if (!state.scenes.length) return showToast('⚠️ စာတန်းမရှိသေးပါ', 'warn');
+      const lines = state.scenes.map((sc, i) => {
+        const win = getSubtitleWindow(i);
+        return `${i + 1}\n${formatSrtTime(win.start)} --> ${formatSrtTime(win.end)}\n${sc.originalText || sc.text}\n`;
+      });
+      triggerBlobDownload(new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/plain;charset=utf-8' }), 'galaxyteam51_original.srt');
+    }
+
+    function downloadBilingualSrt() {
+      if (!state.scenes.length) return showToast('⚠️ စာတန်းမရှိသေးပါ', 'warn');
+      const lines = state.scenes.map((sc, i) => {
+        const win = getSubtitleWindow(i);
+        const body = sc.originalText ? `${sc.originalText}\n${sc.text}` : sc.text;
+        return `${i + 1}\n${formatSrtTime(win.start)} --> ${formatSrtTime(win.end)}\n${body}\n`;
+      });
+      triggerBlobDownload(new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/plain;charset=utf-8' }), 'galaxyteam51_bilingual.srt');
+    }
+
+    function copyDualTranscriptText() {
+      const txt = state.scenes.map((sc, i) => `#${i + 1} [${formatTimeDec(sc.start)}-${formatTimeDec(sc.end)}]\n${sc.originalText ? 'Orig: ' + sc.originalText + '\n' : ''}MM: ${sc.text}`).join('\n\n');
+      const ta = document.createElement('textarea');
+      ta.value = txt;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast('📋 Copy ကူးပြီးပါပြီ!', 'ok'); } catch (e) {}
+      ta.remove();
+    }
+
+    function autoVadSnapScenes() {
+      if (!state.originalAudioBuffer || !state.scenes.length) {
+        return showToast('⚠️ ဗီဒီယိုနှင့် ဇာတ်ညွှန်း အရင်ရှိရပါမည်', 'warn');
+      }
+      const ch = state.originalAudioBuffer.getChannelData(0);
+      const sr = state.originalAudioBuffer.sampleRate;
+      state.scenes.forEach(sc => {
+        const sIdx = Math.max(0, Math.floor((sc.start - 0.8) * sr));
+        const eIdx = Math.min(ch.length - 1, Math.floor((sc.end + 0.8) * sr));
+        let foundStart = -1;
+        for (let i = sIdx; i < eIdx; i += 200) {
+          if (Math.abs(ch[i]) > 0.035) { foundStart = i / sr; break; }
+        }
+        if (foundStart >= 0) {
+          const dur = Math.max(0.8, sc.end - sc.start);
+          sc.start = Number(foundStart.toFixed(1));
+          sc.end = Number((sc.start + dur).toFixed(1));
+        }
+      });
+      renderTimedScenes();
+      renderVisualTimeline();
+      showToast('🎯 စကားပြောသံနှင့် အတိအကျ ချိန်ညှိပြီးပါပြီ!', 'ok');
+    }
+
+    /* HORROR STORIES & FREE AI IMAGES */
+    async function generateHorrorStoryScript() {
+      const topic = (document.getElementById('horrorTopicInput')?.value || 'ညသန်းခေါင် ရွာထိပ်ညောင်ပင်ကြီး').trim();
+      const chars = (document.getElementById('horrorCharacterProfileInput')?.value || 'ကိုဇော်၊ သရဲမ').trim();
+      const btn = document.getElementById('generateHorrorStoryBtn');
+      btn.disabled = true;
+      btn.textContent = '⏳ AI သရဲဇာတ်လမ်းရေးနေသည်...';
+      try {
+        const prompt = `Write a suspenseful 8-scene Burmese horror story about: "${topic}" with characters: "${chars}".
+Return ONLY a JSON array:
+[{"start": number, "end": number, "character": "Narrator", "text": "Burmese narration", "imagePrompt": "Cinematic dark horror visual prompt in English"}]`;
+        const data = await fetchGeminiWithBackoff({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { temperature: 0.7, responseMimeType: 'application/json' }
+        });
+        const raw = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('\n') || '[]';
+        let cleaned = raw.replace(/```(?:json)?\s*([\s\S]*?)```/i, '$1').trim();
+        const aS = cleaned.indexOf('[');
+        const aE = cleaned.lastIndexOf(']');
+        if (aS !== -1 && aE > aS) cleaned = cleaned.slice(aS, aE + 1);
+        const arr = JSON.parse(cleaned);
+        state.scenes = arr.map((it, idx) => ({
+          id: 'hor_' + Date.now() + '_' + idx,
+          start: idx * 5,
+          end: (idx + 1) * 5,
+          character: it.character || 'Narrator',
+          originalText: '',
+          text: cleanSpokenText(it.text || ''),
+          imagePrompt: it.imagePrompt || topic,
+          imageUrl: '',
+          imageObj: null,
+          audioBlob: null,
+          audioUrl: '',
+          trimmedBuffer: null,
+          trimmedDuration: 0,
+          spokenStart: null,
+          spokenEnd: null,
+          actualDuration: 0,
+          fitRate: 1.0,
+          status: 'idle'
+        }));
+        state.videoLoaded = true;
+        state.videoDuration = state.scenes.length * 5;
+        document.getElementById('canvasEmptyOverlay')?.classList.add('hidden');
+        renderTimedScenes();
+        renderSceneAudioRows();
+        renderVisualTimeline();
+        showToast('👻 သရဲဇာတ်လမ်း Scene များ ရေးပြီးပါပြီ!', 'ok');
+      } catch (e) {
+        showToast('❌ ' + e.message, 'err');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '👻 1. AI ဖြင့် သရဲဇာတ်လမ်းရေးမည်';
+      }
+    }
+
+    function loadImageViaCorsElement(url) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => {
+          const c = document.createElement('canvas');
+          c.width = img.naturalWidth || 720;
+          c.height = img.naturalHeight || 1280;
+          c.getContext('2d').drawImage(img, 0, 0);
+          resolve({ dataUrl: c.toDataURL('image/jpeg', 0.9), img });
+        };
+        img.onerror = () => reject(new Error('Image load failed'));
+        img.src = url;
+      });
+    }
+
+    async function generateAllHorrorSceneImages() {
+      if (!state.scenes.length) return showToast('⚠️ ဇာတ်လမ်း Scene အရင်ရေးပါ', 'warn');
+      const btn = document.getElementById('generateAllHorrorImagesBtn');
+      btn.disabled = true;
+      let done = 0;
+      for (let i = 0; i < state.scenes.length; i++) {
+        const sc = state.scenes[i];
+        btn.textContent = `🎨 ပုံဆွဲနေသည် (${i + 1}/${state.scenes.length})...`;
+        const p = encodeURIComponent((sc.imagePrompt || sc.text) + ', dark cinematic Burmese horror photography, realistic, 8k');
+        const url = `https://image.pollinations.ai/prompt/${p}?width=720&height=1280&seed=${1000 + i}&nologo=true&model=flux`;
+        try {
+          const res = await loadImageViaCorsElement(url);
+          sc.imageUrl = res.dataUrl;
+          sc.imageObj = res.img;
+          done++;
+          updateHorrorReadyCount();
+          renderTimedScenes();
+          renderPreviewCanvasFrame();
+        } catch (e) {}
+      }
+      btn.disabled = false;
+      btn.textContent = '🎨 2. အခန်းအားလုံး Free AI ပုံဆွဲမည်';
+      showToast(`🎨 AI ပုံ (${done}/${state.scenes.length}) ပုံ ဆွဲပြီးပါပြီ!`, 'ok');
+    }
+
+    function handleCustomHorrorImages(files) {
+      Array.from(files).forEach((f, idx) => {
+        if (!state.scenes[idx]) return;
+        const url = URL.createObjectURL(f);
+        const img = new Image();
+        img.onload = () => {
+          state.scenes[idx].imageUrl = url;
+          state.scenes[idx].imageObj = img;
+          updateHorrorReadyCount();
+          renderTimedScenes();
+          renderPreviewCanvasFrame();
+        };
+        img.src = url;
+      });
+    }
+
+    function updateHorrorReadyCount() {
+      const cnt = state.scenes.filter(s => s.imageUrl).length;
+      const badge = document.getElementById('horrorReadyCountBadge');
+      if (badge) badge.textContent = `ပုံ ${cnt} ခု အသင့်`;
+    }
+
+    /* SCENE LIST CRUD & SRT IMPORT */
+    function renderTimedScenes() {
+      const wrap = document.getElementById('timedScenesContainer');
+      const lbl = document.getElementById('sceneCountLabel');
+      if (lbl) lbl.textContent = state.scenes.length;
+      if (!wrap) return;
+      if (!state.scenes.length) {
+        wrap.innerHTML = '<div class="text-center py-6 text-xs text-slate-400">ဗီဒီယိုတင်ပြီး AI ဇာတ်ညွှန်းထုတ်ပါ (သို့မဟုတ်) ➕ Scene ထည့် ကို နှိပ်ပါ။</div>';
+        return;
+      }
+      wrap.innerHTML = state.scenes.map((sc, i) => `
+        <div class="bg-[#121820] border border-[#273240] rounded-xl p-3 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-1.5">
+              <span class="font-mono font-extrabold text-emerald-400">#${i + 1}</span>
+              <input type="number" step="0.1" value="${sc.start}" onchange="updateSceneField(${i}, 'start', Number(this.value))" class="w-16 bg-[#1a222c] border border-[#2d3b4b] rounded px-1.5 py-0.5 font-mono text-white text-center" />
+              <span class="text-slate-500">→</span>
+              <input type="number" step="0.1" value="${sc.end}" onchange="updateSceneField(${i}, 'end', Number(this.value))" class="w-16 bg-[#1a222c] border border-[#2d3b4b] rounded px-1.5 py-0.5 font-mono text-white text-center" />
+              <input type="text" value="${escapeHtml(sc.character)}" onchange="updateSceneField(${i}, 'character', this.value)" class="w-24 bg-[#1a222c] border border-[#2d3b4b] rounded px-2 py-0.5 text-sky-300 font-bold" />
+            </div>
+            <div class="flex items-center gap-1.5">
+              ${sc.imageUrl ? `<img src="${sc.imageUrl}" class="w-7 h-7 rounded object-cover border border-rose-500/50" />` : ''}
+              <button type="button" onclick="deleteScene(${i})" class="px-2 py-0.5 rounded bg-rose-500/15 text-rose-300 font-bold">✕</button>
+            </div>
+          </div>
+          ${sc.originalText ? `<div class="text-[11px] text-amber-200/80 bg-[#1a222c]/70 px-2.5 py-1 rounded">🗣️ ${escapeHtml(sc.originalText)}</div>` : ''}
+          <textarea rows="2" onchange="updateSceneField(${i}, 'text', this.value)" class="w-full bg-[#1a222c] border border-[#2d3b4b] focus:border-emerald-500 rounded-lg px-3 py-1.5 text-xs text-white outline-none">${escapeHtml(sc.text)}</textarea>
+        </div>
+      `).join('');
+    }
+
+    function updateSceneField(idx, field, val) {
+      if (!state.scenes[idx]) return;
+      state.scenes[idx][field] = val;
+      if (field === 'character') renderCastMapper();
+      renderVisualTimeline();
+      autoSaveProject();
+    }
+
+    function addNewScene() {
+      const lastEnd = state.scenes.length ? state.scenes[state.scenes.length - 1].end : 0;
+      state.scenes.push({
+        id: 'sc_' + Date.now(),
+        start: Number(lastEnd.toFixed(1)),
+        end: Number((lastEnd + 3.0).toFixed(1)),
+        character: state.mode === 'dubbing' ? 'Hero' : 'Narrator',
+        originalText: '',
+        text: '',
+        imagePrompt: '',
+        imageUrl: '',
+        imageObj: null,
+        audioBlob: null,
+        audioUrl: '',
+        trimmedBuffer: null,
+        trimmedDuration: 0,
+        spokenStart: null,
+        spokenEnd: null,
+        actualDuration: 0,
+        fitRate: 1.0,
+        status: 'idle'
+      });
+      renderTimedScenes();
+      renderCastMapper();
+      renderSceneAudioRows();
+      renderVisualTimeline();
+    }
+
+    function deleteScene(idx) {
+      state.scenes.splice(idx, 1);
+      renderTimedScenes();
+      renderCastMapper();
+      renderSceneAudioRows();
+      renderVisualTimeline();
+      autoSaveProject();
+    }
+
+    function onGlobalOffsetChange(val) {
+      const newOff = Number(val);
+      const delta = newOff - state.globalOffsetSec;
+      state.globalOffsetSec = newOff;
+      document.getElementById('globalOffsetVal').textContent = `${newOff >= 0 ? '+' : ''}${newOff.toFixed(1)}s`;
+      state.scenes.forEach(sc => {
+        sc.start = Math.max(0, Number((sc.start + delta).toFixed(1)));
+        sc.end = Math.max(sc.start + 0.4, Number((sc.end + delta).toFixed(1)));
+      });
+      renderTimedScenes();
+      renderVisualTimeline();
+    }
+
+    function resetGlobalOffset() {
+      document.getElementById('globalOffsetSlider').value = 0;
+      onGlobalOffsetChange(0);
+    }
+
+    function importSrtSubtitleFile(file) {
+      const r = new FileReader();
+      r.onload = () => {
+        const blocks = String(r.result || '').replace(/\r/g, '').trim().split(/\n\s*\n/);
+        const parseTs = ts => {
+          const m = ts.match(/(\d+):(\d+):(\d+)[,.](\d+)/);
+          return m ? Number(m[1]) * 3600 + Number(m[2]) * 60 + Number(m[3]) + Number(m[4]) / 1000 : 0;
+        };
+        const list = [];
+        blocks.forEach((b, i) => {
+          const lines = b.split('\n').map(l => l.trim()).filter(Boolean);
+          const timeLine = lines.find(l => l.includes('-->'));
+          if (!timeLine) return;
+          const [sStr, eStr] = timeLine.split('-->');
+          const txt = lines.slice(lines.indexOf(timeLine) + 1).join(' ');
+          list.push({
+            id: 'srt_' + i,
+            start: Number(parseTs(sStr).toFixed(1)),
+            end: Number(parseTs(eStr).toFixed(1)),
+            character: 'Narrator',
+            originalText: '',
+            text: cleanSpokenText(txt),
+            imagePrompt: '',
+            imageUrl: '',
+            imageObj: null,
+            audioBlob: null,
+            audioUrl: '',
+            trimmedBuffer: null,
+            trimmedDuration: 0,
+            spokenStart: null,
+            spokenEnd: null,
+            actualDuration: 0,
+            fitRate: 1.0,
+            status: 'idle'
+          });
+        });
+        if (list.length) {
+          state.scenes = list;
+          renderTimedScenes();
+          renderSceneAudioRows();
+          renderVisualTimeline();
+          showToast(`📂 SRT စာတန်း (${list.length}) ကြောင်း ထည့်သွင်းပြီးပါပြီ!`, 'ok');
+        }
+      };
+      r.readAsText(file);
+    }
+
+    function openFindReplaceModal() {
+      openModal('🔍 ဇာတ်ညွှန်း ရှာဖွေ & အစားထိုး', `
+        <input id="findStrInp" type="text" placeholder="ရှာလိုသော စာလုံး" class="w-full bg-[#121820] border border-[#2d3b4b] rounded-xl px-3 py-2 text-xs text-white" />
+        <input id="replaceStrInp" type="text" placeholder="အစားထိုးမည့် စာလုံး" class="w-full bg-[#121820] border border-[#2d3b4b] rounded-xl px-3 py-2 text-xs text-white" />
+      `, `<button type="button" onclick="applyFindReplace()" class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-extrabold">အစားထိုးမည်</button>`);
+    }
+
+    function applyFindReplace() {
+      const f = document.getElementById('findStrInp')?.value || '';
+      const r = document.getElementById('replaceStrInp')?.value || '';
+      if (!f) return closeModal();
+      state.scenes.forEach(sc => { sc.text = sc.text.split(f).join(r); });
+      renderTimedScenes();
+      renderSceneAudioRows();
+      closeModal();
+      showToast('✅ အစားထိုးပြီးပါပြီ!', 'ok');
+    }
+
+    function openRawImportModal() {
+      openModal('📋 စာသားအစိမ်း ခွဲထည့်ရန်', `
+        <textarea id="rawScriptPasteArea" rows="6" placeholder="မြန်မာဇာတ်ညွှန်း စာသားများကို ဒီမှာ Paste လုပ်ပါ..." class="w-full bg-[#121820] border border-[#2d3b4b] rounded-xl p-3 text-xs text-white"></textarea>
+      `, `<button type="button" onclick="applyRawImport()" class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-extrabold">Scene များခွဲထည့်မည်</button>`);
+    }
+
+    function applyRawImport() {
+      const raw = document.getElementById('rawScriptPasteArea')?.value || '';
+      const lines = raw.split(/\n+/).map(l => cleanSpokenText(l)).filter(Boolean);
+      let t = 0;
+      state.scenes = lines.map((txt, i) => {
+        const dur = Math.max(2.0, Number((txt.length * 0.14).toFixed(1)));
+        const item = {
+          id: 'raw_' + i,
+          start: Number(t.toFixed(1)),
+          end: Number((t + dur).toFixed(1)),
+          character: 'Narrator',
+          originalText: '',
+          text: txt,
+          imagePrompt: '',
+          imageUrl: '',
+          imageObj: null,
+          audioBlob: null,
+          audioUrl: '',
+          trimmedBuffer: null,
+          trimmedDuration: 0,
+          spokenStart: null,
+          spokenEnd: null,
+          actualDuration: 0,
+          fitRate: 1.0,
+          status: 'idle'
+        };
+        t += dur + 0.2;
+        return item;
+      });
+      renderTimedScenes();
+      renderSceneAudioRows();
+      renderVisualTimeline();
+      closeModal();
+      showToast(`📋 Scene (${state.scenes.length}) ခု ခွဲထည့်ပြီးပါပြီ!`, 'ok');
+    }
+
+    /* BGM & ZERO-BLEED VOCAL KILLER & SFX MIXER */
+    function syncBgmVolumeSliders(val) {
+      state.bgmVolume = Number(val) / 100;
+      const t2 = document.getElementById('tab2BgmVolSlider');
+      const t3 = document.getElementById('exportBgmVolSlider');
+      if (t2) t2.value = val;
+      if (t3) t3.value = val;
+      if (document.getElementById('tab2BgmVolVal')) document.getElementById('tab2BgmVolVal').textContent = `${val}%`;
+      if (document.getElementById('exportBgmVolVal')) document.getElementById('exportBgmVolVal').textContent = `${val}%`;
+    }
+
+    function onAutoDuckChange(val) {
+      state.autoDuckDb = Number(val);
+      document.getElementById('autoDuckVal').textContent = `-${val} dB`;
+    }
+
+    async function extractBgmViaDemucs() {
+      if (!state.originalAudioBuffer) return showToast('⚠️ ဗီဒီယိုဖိုင် အရင်တင်ပါ', 'warn');
+      if (!state.serverOnline || !state.serverHasSeparate) {
+        showToast('⚠️ Local AI Demucs မတွေ့သဖြင့် ⚡ Browser Vocal Killer ဖြင့် ပြောင်းထုတ်ပေးနေသည်...', 'warn');
+        return extractBgmBrowserKiller();
+      }
+      const btn = document.getElementById('extractDemucsBtn');
+      btn.disabled = true;
+      btn.textContent = '⏳ AI Demucs ဖြင့် စကားသံဖျောက်နေသည်...';
+      try {
+        const wavBlob = audioBufferToWavBlob(state.originalAudioBuffer);
+        const fd = new FormData();
+        fd.append('audio', wavBlob, 'source.wav');
+        const res = await fetch(`${state.serverUrl}/separate`, { method: 'POST', body: fd });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const cleanBlob = await res.blob();
+        const arr = await cleanBlob.arrayBuffer();
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        state.bgmBuffer = await ctx.decodeAudioData(arr);
+        await ctx.close();
+        setBgmAudioOutput(cleanBlob, '🤖 AI Demucs Clean BGM/SFX');
+        showToast('✅ AI Demucs ဖြင့် စကားသံ ၁၀၀% ဖျောက်ပြီးပါပြီ!', 'ok');
+      } catch (e) {
+        extractBgmBrowserKiller();
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '🤖 AI Demucs ဖြင့် စကားသံ ၁၀၀% ဖျောက်မည်';
+      }
+    }
+
+    async function extractBgmBrowserKiller() {
+      const srcBuf = state.originalAudioBuffer;
+      if (!srcBuf) return showToast('⚠️ ဗီဒီယိုဖိုင် အရင်တင်ပါ', 'warn');
+      const btn = document.getElementById('extractBrowserBgmBtn');
+      btn.disabled = true;
+      btn.textContent = '⏳ BGM ထုတ်နေသည်...';
+      try {
+        const sr = srcBuf.sampleRate;
+        const len = srcBuf.length;
+        const offline = new OfflineAudioContext(2, len, sr);
+        const work = offline.createBuffer(2, len, sr);
+        const L = srcBuf.getChannelData(0);
+        const R = srcBuf.numberOfChannels > 1 ? srcBuf.getChannelData(1) : L;
+        const outL = work.getChannelData(0);
+        const outR = work.getChannelData(1);
+
+        for (let i = 0; i < len; i++) {
+          const mid = (L[i] + R[i]) * 0.5;
+          const side = (L[i] - R[i]) * 0.5;
+          outL[i] = Math.max(-1, Math.min(1, side * 1.15 + mid * 0.42));
+          outR[i] = Math.max(-1, Math.min(1, -side * 1.15 + mid * 0.42));
+        }
+
+        const src = offline.createBufferSource();
+        src.buffer = work;
+        const notch = offline.createBiquadFilter();
+        notch.type = 'peaking';
+        notch.frequency.value = 1450;
+        notch.Q.value = 1.2;
+        notch.gain.value = -7.5;
+
+        const gainNode = offline.createGain();
+        gainNode.gain.setValueAtTime(1.0, 0);
+        const duckLinear = Math.pow(10, -(state.autoDuckDb || 12) / 20);
+        state.scenes.forEach(sc => {
+          const st = sc.spokenStart !== null ? sc.spokenStart : sc.start;
+          const en = sc.spokenEnd !== null ? sc.spokenEnd : sc.end;
+          if (en > st) {
+            gainNode.gain.setTargetAtTime(duckLinear, Math.max(0, st - 0.05), 0.04);
+            gainNode.gain.setTargetAtTime(1.0, en + 0.05, 0.08);
+          }
+        });
+
+        src.connect(notch);
+        notch.connect(gainNode);
+        gainNode.connect(offline.destination);
+        src.start(0);
+
+        const rendered = await offline.startRendering();
+        state.bgmBuffer = rendered;
+        const blob = audioBufferToWavBlob(rendered);
+        setBgmAudioOutput(blob, '⚡ Clean BGM/SFX (တီးလုံးထိန်းသိမ်းစနစ်)');
+        showToast('✅ နောက်ခံတီးလုံး & SFX ထုတ်ယူပြီးပါပြီ!', 'ok');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '⚡ Browser Vocal Killer ဖြင့် ချက်ချင်းထုတ်မည်';
+      }
+    }
+
+    async function handleCustomBgmUpload(file) {
+      const arr = await file.arrayBuffer();
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      const ctx = new AudioCtx();
+      state.bgmBuffer = await ctx.decodeAudioData(arr);
+      await ctx.close();
+      setBgmAudioOutput(file, `📁 ${file.name}`);
+      showToast('✅ ကိုယ်ပိုင် BGM ထည့်သွင်းပြီးပါပြီ!', 'ok');
+    }
+
+    async function generateBuiltInHorrorDroneBgm() {
+      const dur = Math.max(15, state.videoDuration || 30);
+      const sr = 24000;
+      const offline = new OfflineAudioContext(2, Math.ceil(dur * sr), sr);
+      const osc = offline.createOscillator();
+      osc.type = 'sawtooth';
+      osc.frequency.value = 55;
+      const lp = offline.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 180;
+      const g = offline.createGain();
+      g.gain.value = 0.25;
+      osc.connect(lp);
+      lp.connect(g);
+      g.connect(offline.destination);
+      osc.start(0);
+      const buf = await offline.startRendering();
+      state.bgmBuffer = buf;
+      setBgmAudioOutput(audioBufferToWavBlob(buf), '🎻 Dark Ambient Horror Drone');
+      showToast('🎻 Dark Ambient BGM ထည့်သွင်းပြီးပါပြီ!', 'ok');
+    }
+
+    function setBgmAudioOutput(blob, label) {
+      if (state.bgmAudioUrl) URL.revokeObjectURL(state.bgmAudioUrl);
+      state.bgmAudioUrl = URL.createObjectURL(blob);
+      document.getElementById('bgmAudioPlayer').src = state.bgmAudioUrl;
+      document.getElementById('bgmFileLabel').textContent = label;
+      document.getElementById('bgmPreviewWrap').classList.remove('hidden');
+      document.getElementById('clearBgmBtn').classList.remove('hidden');
+      document.getElementById('bgmStatusBadge').textContent = '✅ Clean BGM အသင့်';
+      const mixBtn = document.getElementById('downloadMixedWavBtn');
+      if (mixBtn && state.masterVoiceBuffer) mixBtn.disabled = false;
+    }
+
+    function clearExtractedBgm() {
+      if (state.bgmAudioUrl) URL.revokeObjectURL(state.bgmAudioUrl);
+      state.bgmAudioUrl = '';
+      state.bgmBuffer = null;
+      document.getElementById('bgmPreviewWrap').classList.add('hidden');
+      document.getElementById('clearBgmBtn').classList.add('hidden');
+      document.getElementById('bgmStatusBadge').textContent = 'BGM မထုတ်ရသေးပါ';
+    }
+
+    function previewHorrorSfx(type) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      const ctx = new AudioCtx();
+      renderSfxCueIntoContext(ctx, type, ctx.currentTime);
+      showToast(`🎛️ ${type.toUpperCase()} SFX စမ်းနားထောင်နေသည်`, 'info');
+    }
+
+    function renderSfxCueIntoContext(ctx, type, startTime) {
+      const now = Math.max(0, startTime);
+      const sr = ctx.sampleRate;
+      if (type === 'thunder') {
+        const len = Math.floor(sr * 2.2);
+        const nb = ctx.createBuffer(1, len, sr);
+        const out = nb.getChannelData(0);
+        for (let i = 0; i < len; i++) out[i] = Math.random() * 2 - 1;
+        const src = ctx.createBufferSource();
+        src.buffer = nb;
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(340, now);
+        filter.frequency.exponentialRampToValueAtTime(52, now + 2.0);
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.75, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 2.15);
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        src.start(now);
+      } else if (type === 'rain') {
+        const len = Math.floor(sr * 3.5);
+        const nb = ctx.createBuffer(1, len, sr);
+        const out = nb.getChannelData(0);
+        for (let i = 0; i < len; i++) out[i] = (Math.random() * 2 - 1) * 0.4;
+        const src = ctx.createBufferSource();
+        src.buffer = nb;
+        const bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.setValueAtTime(1200, now);
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.01, now);
+        gain.gain.linearRampToValueAtTime(0.35, now + 0.4);
+        gain.gain.linearRampToValueAtTime(0.01, now + 3.4);
+        src.connect(bp);
+        bp.connect(gain);
+        gain.connect(ctx.destination);
+        src.start(now);
+      } else if (type === 'suspense') {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(110, now);
+        osc.frequency.exponentialRampToValueAtTime(42, now + 1.4);
+        gain.gain.setValueAtTime(0.55, now);
+        gain.gain.exponentialRampToValueAtTime(0.005, now + 1.45);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 1.5);
+      } else {
+        [0, 0.28, 1.0, 1.28].forEach(offset => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(68, now + offset);
+          osc.frequency.exponentialRampToValueAtTime(32, now + offset + 0.18);
+          gain.gain.setValueAtTime(0.7, now + offset);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.2);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + offset);
+          osc.stop(now + offset + 0.22);
+        });
+      }
+    }
+
+    function addSfxCueAtCurrentTime(type) {
+      const vid = document.getElementById('editSourceVideo');
+      const curTime = vid && state.videoLoaded ? Number((vid.currentTime || 0).toFixed(1)) : 0;
+      state.sfxCues.push({ id: 'sfx_' + Date.now(), type, time: curTime });
+      renderSfxCueChips();
+      rebuildMasterTimeline(false);
+      autoSaveProject();
+      showToast(`🎛️ ${type.toUpperCase()} SFX ကို ${curTime}s တွင် ထည့်သွင်းပြီးပါပြီ!`, 'ok');
+    }
+
+    function removeSfxCue(idx) {
+      state.sfxCues.splice(idx, 1);
+      renderSfxCueChips();
+      rebuildMasterTimeline(false);
+      autoSaveProject();
+    }
+
+    function renderSfxCueChips() {
+      const badge = document.getElementById('sfxActiveCountBadge');
+      const wrap = document.getElementById('sfxCueListWrap');
+      if (badge) badge.textContent = `SFX Cue ${state.sfxCues.length} ခု`;
+      if (!wrap) return;
+      wrap.innerHTML = state.sfxCues.map((c, i) => `
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#121820] border border-amber-500/40 text-[11px] font-bold text-amber-200">
+          <span>${c.type} @ ${c.time}s</span>
+          <button type="button" onclick="removeSfxCue(${i})" class="text-rose-400">✕</button>
+        </span>
+      `).join('');
+    }
+
+    /* 12 VOICES & TTS */
+    function initVoicePresetsUi() {
+      const sel = document.getElementById('narratorPresetSelect');
+      const grid = document.getElementById('allPresetsPreviewGrid');
+      if (sel) sel.innerHTML = BURMESE_VOICE_PRESETS.map(p => `<option value="${p.id}">${escapeHtml(p.label)}</option>`).join('');
+      if (grid) {
+        grid.innerHTML = BURMESE_VOICE_PRESETS.map(p => `
+          <div class="flex items-center justify-between gap-2 bg-[#1a222c] border border-[#273240] rounded-lg px-2.5 py-1.5 text-[11px]">
+            <span class="truncate text-slate-200 font-semibold">${escapeHtml(p.label)}</span>
+            <button type="button" onclick="previewPresetVoice('${p.id}', 0, 0)" class="px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 font-bold">▶</button>
+          </div>
+        `).join('');
+      }
+    }
+
+    function onNarratorPresetChange(id) {
+      state.narratorPresetId = id;
+      autoSaveProject();
+    }
+
+    function onFineTuneChange() {
+      state.narratorSpeedOffset = Number(document.getElementById('speedOffsetSlider').value);
+      state.narratorPitchOffset = Number(document.getElementById('pitchOffsetSlider').value);
+      document.getElementById('speedOffsetVal').textContent = `${state.narratorSpeedOffset >= 0 ? '+' : ''}${state.narratorSpeedOffset}%`;
+      document.getElementById('pitchOffsetVal').textContent = `${state.narratorPitchOffset >= 0 ? '+' : ''}${state.narratorPitchOffset}Hz`;
+    }
+
+    function onAutoFitChange() {
+      state.autoFitSpeed = Boolean(document.getElementById('autoFitSpeedChk')?.checked);
+      rebuildMasterTimeline(false);
+    }
+
+    function renderCastMapper() {
+      const grid = document.getElementById('castMapperGrid');
+      if (!grid) return;
+      const chars = [...new Set(state.scenes.map(s => s.character).filter(Boolean))];
+      if (!chars.length) {
+        grid.innerHTML = '<div class="text-xs text-slate-400">Scene များထည့်ပြီးပါက ဇာတ်ကောင်စာရင်း ပေါ်လာပါမည်။</div>';
+        return;
+      }
+      grid.innerHTML = chars.map((ch, i) => {
+        if (!state.castPresets[ch]) state.castPresets[ch] = BURMESE_VOICE_PRESETS[(i + 2) % BURMESE_VOICE_PRESETS.length].id;
+        const cur = state.castPresets[ch];
+        return `
+          <div class="bg-[#1a222c] border border-[#273240] rounded-xl p-2.5 flex items-center justify-between gap-2 text-xs">
+            <span class="font-bold text-sky-300 truncate max-w-[110px]">${escapeHtml(ch)}</span>
+            <select onchange="state.castPresets['${escapeHtml(ch)}'] = this.value; autoSaveProject()" class="flex-1 bg-[#121820] border border-[#2d3b4b] rounded-lg px-2 py-1 text-white outline-none">
+              ${BURMESE_VOICE_PRESETS.map(p => `<option value="${p.id}" ${p.id === cur ? 'selected' : ''}>${escapeHtml(p.label)}</option>`).join('')}
+            </select>
+            <button type="button" onclick="previewPresetVoice(state.castPresets['${escapeHtml(ch)}'], 0, 0)" class="px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-300 font-bold">▶</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function synthesizeBurmeseVoiceBlob(text, presetId, speedOffset = 0, pitchOffset = 0) {
+      const preset = BURMESE_VOICE_PRESETS.find(p => p.id === presetId) || BURMESE_VOICE_PRESETS[0];
+      const totalSpeed = Math.max(-50, Math.min(60, preset.speed + speedOffset));
+      const totalPitch = Math.max(-30, Math.min(30, preset.pitch + pitchOffset));
+
+      const tryEdge = async () => {
+        const fd = new FormData();
+        fd.append('text', text);
+        fd.append('voice', preset.voice);
+        fd.append('speed', String(totalSpeed));
+        fd.append('pitch', String(totalPitch));
+        const res = await fetch(`${state.serverUrl}/tts`, { method: 'POST', body: fd });
+        if (!res.ok) throw new Error(`Edge-TTS HTTP ${res.status}`);
+        return await res.blob();
+      };
+
+      const tryGemini = async () => {
+        const data = await fetchGeminiWithBackoff({
+          contents: [{ parts: [{ text: `Read naturally in Burmese: ${text}` }] }],
+          generationConfig: {
+            responseModalities: ['AUDIO'],
+            speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: preset.geminiVoice || 'Aoede' } } }
+          }
+        }, GEMINI_TTS_MODELS);
+        const part = data?.candidates?.[0]?.content?.parts?.find(p => p.inlineData?.data);
+        if (!part) throw new Error('Gemini TTS returned no audio');
+        return pcm16ToWavBlob(part.inlineData.data, 24000);
+      };
+
+      if (state.voiceEngine === 'gemini_tts') {
+        try { return await tryGemini(); } catch (err) { if (state.serverOnline) return await tryEdge(); throw err; }
+      } else {
+        try { return await tryEdge(); } catch (err) { if (getActiveGeminiApiKey()) return await tryGemini(); throw err; }
+      }
+    }
+
+    async function previewPresetVoice(presetId, speedOffset = 0, pitchOffset = 0) {
+      try {
+        showToast('🎙️ စမ်းသပ်အသံ ထုတ်နေသည်...', 'info');
+        const blob = await synthesizeBurmeseVoiceBlob('မင်္ဂလာပါ ခင်ဗျာ။ ဒါကတော့ မြန်မာ အေအိုင် အသံ စမ်းသပ်ချက် ဖြစ်ပါတယ်။', presetId, speedOffset, pitchOffset);
+        const url = URL.createObjectURL(blob);
+        const aud = new Audio(url);
+        aud.onended = () => URL.revokeObjectURL(url);
+        await aud.play();
+      } catch (e) {
+        showToast('❌ ' + e.message, 'err');
+      }
+    }
+
+    async function synthesizeSingleSceneIndex(idx, audioCtx) {
+      const sc = state.scenes[idx];
+      if (!sc) return false;
+      const text = cleanSpokenText(sc.text);
+      if (!text) return false;
+      sc.status = 'loading';
+      sc.errorMsg = '';
+      renderSceneAudioRows();
+
+      const presetId = state.mode === 'dubbing' ? (state.castPresets[sc.character] || state.narratorPresetId) : state.narratorPresetId;
+      const spdOff = state.mode === 'dubbing' ? 0 : state.narratorSpeedOffset;
+      const pitOff = state.mode === 'dubbing' ? 0 : state.narratorPitchOffset;
+
+      try {
+        const blob = await synthesizeBurmeseVoiceBlob(text, presetId, spdOff, pitOff);
+        const arr = await blob.arrayBuffer();
+        const rawBuf = await audioCtx.decodeAudioData(arr);
+        const trimmed = trimAudioBufferSilence(audioCtx, rawBuf);
+        if (sc.audioUrl) URL.revokeObjectURL(sc.audioUrl);
+        sc.audioBlob = blob;
+        sc.audioUrl = URL.createObjectURL(blob);
+        sc.trimmedBuffer = trimmed;
+        sc.trimmedDuration = trimmed.duration;
+        sc.status = 'ready';
+        renderSceneAudioRows();
+        return true;
+      } catch (err) {
+        sc.status = 'error';
+        sc.errorMsg = err.message || 'Audio Error';
+        renderSceneAudioRows();
+        throw err;
+      }
+    }
+
+    async function regenerateSingleSceneAudio(idx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      const ctx = new AudioCtx();
+      try {
+        await synthesizeSingleSceneIndex(idx, ctx);
+        await rebuildMasterTimeline(false);
+        showToast(`✅ Scene #${idx + 1} အသံပြန်ထုတ်ပြီးပါပြီ!`, 'ok');
+      } catch (e) {
+        showToast(`❌ Scene #${idx + 1}: ${e.message}`, 'err');
+      } finally {
+        await ctx.close();
+      }
+    }
+
+    async function generateAllScenesAudio(failedOrEmptyOnly = false) {
+      if (!state.scenes.length) return showToast('⚠️ အသံထုတ်ရန် ဇာတ်ညွှန်း Scene အရင်ထည့်ပါ', 'warn');
+      if (state.isBatchGenerating) return;
+      if (state.voiceEngine === 'gemini_tts' && !getActiveGeminiApiKey()) {
+        showToast('⚠️ Gemini AI Voice အတွက် ⚙️ အင်ဂျင် Setup တွင် Gemini API Key အရင်ထည့်ပါ', 'warn');
+        switchTab('engine');
+        return;
+      }
+
+      const targetIndices = state.scenes
+        .map((sc, idx) => ({ sc, idx }))
+        .filter(({ sc }) => cleanSpokenText(sc.text) && (!failedOrEmptyOnly || sc.status !== 'ready' || !sc.trimmedBuffer))
+        .map(({ idx }) => idx);
+
+      if (!targetIndices.length) return showToast('✅ Scene အားလုံး အသံထုတ်ပြီးသား ဖြစ်နေပါပြီ!', 'ok');
+
+      state.isBatchGenerating = true;
+      state.cancelBatchFlag = false;
+      const btn = document.getElementById('batchGenAudioBtn');
+      const regenOnlyBtn = document.getElementById('regenFailedOnlyBtn');
+      const cancelBtn = document.getElementById('cancelBatchBtn');
+      const progWrap = document.getElementById('batchProgressWrap');
+      const progLbl = document.getElementById('batchProgressLabel');
+      const progPct = document.getElementById('batchProgressPct');
+      const progBar = document.getElementById('batchProgressBar');
+      const prevTxt = document.getElementById('batchPreviewText');
+
+      btn.disabled = true;
+      if (regenOnlyBtn) regenOnlyBtn.disabled = true;
+      cancelBtn.classList.remove('hidden');
+      progWrap.classList.remove('hidden');
+
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      const ctx = new AudioCtx();
+      let successCount = 0;
+      let lastErrMsg = '';
+
+      try {
+        for (let step = 0; step < targetIndices.length; step++) {
+          if (state.cancelBatchFlag) break;
+          const i = targetIndices[step];
+          const sc = state.scenes[i];
+          const pct = Math.round((step / targetIndices.length) * 100);
+          progPct.textContent = `${pct}%`;
+          progBar.style.width = `${Math.max(5, pct)}%`;
+          progLbl.textContent = `🎙️ Scene #${i + 1} (${step + 1}/${targetIndices.length}) အသံထုတ်နေသည်...`;
+          prevTxt.textContent = sc.text;
+          try {
+            const ok = await synthesizeSingleSceneIndex(i, ctx);
+            if (ok) successCount++;
+          } catch (err) {
+            lastErrMsg = err.message || 'TTS Error';
+          }
+        }
+        progPct.textContent = '100%';
+        progBar.style.width = '100%';
+        if (successCount > 0) {
+          progLbl.textContent = `✅ မြန်မာအသံ (${successCount}/${targetIndices.length}) ထုတ်ယူပြီးပါပြီ!`;
+          await rebuildMasterTimeline(false);
+          showToast(`🎉 Scene ${successCount} ခု အသံထုတ်ပြီးပါပြီ!`, 'ok');
+        } else {
+          progLbl.textContent = `❌ အသံထုတ်မရပါ — ${lastErrMsg || 'Engine စစ်ဆေးပါ'}`;
+          showToast(`❌ အသံထုတ်မရပါ: ${lastErrMsg || '⚙️ အင်ဂျင် Setup ကို စစ်ဆေးပါ'}`, 'err');
+        }
+      } finally {
+        await ctx.close();
+        state.isBatchGenerating = false;
+        btn.disabled = false;
+        if (regenOnlyBtn) regenOnlyBtn.disabled = false;
+        cancelBtn.classList.add('hidden');
+      }
+    }
+
+    function cancelBatchAudio() { state.cancelBatchFlag = true; }
+
+    function clearAllSceneAudioUrls() {
+      state.scenes.forEach(sc => {
+        if (sc.audioUrl) URL.revokeObjectURL(sc.audioUrl);
+        sc.audioUrl = '';
+        sc.audioBlob = null;
+        sc.trimmedBuffer = null;
+        sc.status = 'idle';
+      });
+    }
+
+    function getSubtitleWindow(idx) {
+      const sc = state.scenes[idx];
+      if (!sc) return { start: 0, end: 0 };
+      const hold = Number(document.getElementById('subHoldSlider')?.value || 0.25);
+      const start = sc.spokenStart !== null ? sc.spokenStart : sc.start;
+      const rawEnd = sc.spokenEnd !== null ? sc.spokenEnd : sc.end;
+      const nextSc = state.scenes[idx + 1];
+      const nextStart = nextSc ? (nextSc.spokenStart !== null ? nextSc.spokenStart : nextSc.start) : Infinity;
+      const end = Math.min(nextStart - 0.03, rawEnd + hold);
+      return { start, end: Math.max(start + 0.2, end) };
+    }
+
+    async function rebuildMasterTimeline(notify = false) {
+      const validScenes = state.scenes.filter(s => s.trimmedBuffer);
+      if (!validScenes.length && !state.sfxCues.length) {
+        renderVisualTimeline();
+        renderSceneAudioRows();
+        return;
+      }
+
+      const sr = 24000;
+      let maxEnd = state.videoDuration || 5;
+      let cursor = 0;
+
+      state.scenes.forEach((sc, idx) => {
+        if (!sc.trimmedBuffer) return;
+        const slotStart = Math.max(cursor, sc.start);
+        const nextSc = state.scenes[idx + 1];
+        const nextSlot = nextSc ? Math.max(slotStart + 0.5, nextSc.start) : Infinity;
+        const availSlot = nextSlot - slotStart;
+        const rawDur = sc.trimmedBuffer.duration;
+        let fitRate = 1.0;
+
+        if (state.autoFitSpeed && isFinite(availSlot) && rawDur > availSlot && availSlot > 0.3) {
+          fitRate = Math.min(1.35, Math.max(1.0, rawDur / availSlot));
+        }
+        const actualDur = rawDur / fitRate;
+        sc.fitRate = fitRate;
+        sc.spokenStart = Number(slotStart.toFixed(2));
+        sc.spokenEnd = Number((slotStart + actualDur).toFixed(2));
+        sc.actualDuration = Number(actualDur.toFixed(2));
+        cursor = sc.spokenEnd + 0.05;
+        if (sc.spokenEnd > maxEnd) maxEnd = sc.spokenEnd + 0.5;
+      });
+
+      state.sfxCues.forEach(c => {
+        if ((c.time || 0) + 3.5 > maxEnd) maxEnd = (c.time || 0) + 3.5;
+      });
+
+      const totalSamples = Math.max(sr, Math.ceil((maxEnd + 0.5) * sr));
+      const offline = new OfflineAudioContext(1, totalSamples, sr);
+
+      for (const sc of state.scenes) {
+        if (!sc.trimmedBuffer || sc.spokenStart === null) continue;
+        const src = offline.createBufferSource();
+        src.buffer = sc.trimmedBuffer;
+        src.playbackRate.value = sc.fitRate || 1.0;
+        src.connect(offline.destination);
+        src.start(Math.max(0, sc.spokenStart));
+      }
+
+      for (const cue of state.sfxCues) {
+        renderSfxCueIntoContext(offline, cue.type, cue.time || 0);
+      }
+
+      const rendered = await offline.startRendering();
+      const wavBlob = audioBufferToWavBlob(rendered);
+      if (state.masterVoiceUrl) URL.revokeObjectURL(state.masterVoiceUrl);
+      state.masterVoiceBuffer = rendered;
+      state.masterVoiceUrl = URL.createObjectURL(wavBlob);
+      state.masterVoiceDuration = rendered.duration;
+
+      const masterPlayer = document.getElementById('masterAudioPlayer');
+      if (masterPlayer) masterPlayer.src = state.masterVoiceUrl;
+      const dlMaster = document.getElementById('downloadMasterWavBtn');
+      if (dlMaster) dlMaster.disabled = false;
+      const dlMixed = document.getElementById('downloadMixedWavBtn');
+      if (dlMixed) dlMixed.disabled = false;
+
+      renderVisualTimeline();
+      renderSceneAudioRows();
+      if (notify) showToast('🔄 Master Timeline ပြန်ပေါင်းစည်းပြီးပါပြီ!', 'ok');
+    }
+
+    function renderVisualTimeline() {
+      const track = document.getElementById('visualTimelineTrack');
+      const endLbl = document.getElementById('timelineEndLabel');
+      const selBar = document.getElementById('timelineSelectedSceneBar');
+      const selLbl = document.getElementById('timelineSelLabel');
+      if (!track) return;
+
+      const tot = Math.max(1, state.videoDuration || state.masterVoiceDuration || (state.scenes.length ? state.scenes[state.scenes.length - 1].end : 10));
+      if (endLbl) endLbl.textContent = formatTime(tot);
+
+      if (!state.scenes.length) {
+        track.innerHTML = '<div class="absolute inset-0 flex items-center justify-center text-[11px] text-slate-500">Scene များထည့်ပြီးပါက Timeline Block များ ဒီမှာပေါ်လာပါမည်</div>';
+        if (selBar) selBar.classList.add('hidden');
+        return;
+      }
+
+      track.innerHTML = state.scenes.map((sc, i) => {
+        const s = sc.spokenStart !== null ? sc.spokenStart : sc.start;
+        const e = sc.spokenEnd !== null ? sc.spokenEnd : sc.end;
+        const leftPct = Math.max(0, Math.min(98, (s / tot) * 100));
+        const widthPct = Math.max(2, Math.min(100 - leftPct, ((e - s) / tot) * 100));
+        const colorCls = TIMELINE_COLORS[i % TIMELINE_COLORS.length];
+        const isSel = state.selectedTimelineSceneIdx === i;
+        return `
+          <div
+            data-scidx="${i}"
+            onclick="selectTimelineScene(${i})"
+            title="#${i + 1} (${formatTimeDec(s)} → ${formatTimeDec(e)})"
+            style="left: ${leftPct.toFixed(2)}%; width: ${widthPct.toFixed(2)}%;"
+            class="timeline-block absolute top-1.5 bottom-1.5 rounded border ${colorCls} ${isSel ? 'ring-2 ring-white z-10' : 'opacity-85'} cursor-grab flex items-center justify-center text-[10px] font-extrabold text-slate-950 overflow-hidden px-1"
+          >#${i + 1}</div>
+        `;
+      }).join('');
+
+      if (selBar && selLbl) {
+        const selSc = state.scenes[state.selectedTimelineSceneIdx];
+        if (selSc) {
+          selBar.classList.remove('hidden');
+          selLbl.textContent = `Scene #${state.selectedTimelineSceneIdx + 1} (${formatTimeDec(selSc.start)} → ${formatTimeDec(selSc.end)})`;
+        } else {
+          selBar.classList.add('hidden');
+        }
+      }
+    }
+
+    function renderSceneAudioRows() {
+      const wrap = document.getElementById('sceneAudioRows');
+      if (!wrap) return;
+      if (!state.scenes.length) {
+        wrap.innerHTML = '<div class="text-xs text-slate-400 text-center py-4">Scene ဇာတ်ညွှန်း မရှိသေးပါ။</div>';
+        return;
+      }
+      wrap.innerHTML = state.scenes.map((sc, i) => {
+        let statusBadge = '<span class="text-[11px] text-slate-400">⏳ အသံမထုတ်ရသေး</span>';
+        if (sc.status === 'loading') statusBadge = '<span class="text-[11px] text-sky-300 font-bold">🎙️ ထုတ်နေသည်...</span>';
+        else if (sc.status === 'ready') statusBadge = `<span class="text-[11px] text-emerald-400 font-bold">✅ ${sc.actualDuration || sc.trimmedDuration.toFixed(1)}s (${(sc.fitRate || 1).toFixed(2)}x)</span>`;
+        else if (sc.status === 'error') statusBadge = `<span class="text-[11px] text-rose-400 font-bold">❌ ${escapeHtml(sc.errorMsg || 'Error')}</span>`;
+
+        return `
+          <div class="bg-[#121820] border border-[#273240] rounded-xl p-3 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 text-xs">
+              <span class="font-mono font-extrabold text-emerald-400">#${i + 1}</span>
+              <span class="font-mono text-slate-400 bg-[#1a222c] px-2 py-0.5 rounded">${formatTimeDec(sc.start)} → ${formatTimeDec(sc.end)}</span>
+              <span class="px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 font-bold">${escapeHtml(sc.character)}</span>
+            </div>
+            <div class="flex items-center gap-2">
+              ${statusBadge}
+              <button type="button" onclick="regenerateSingleSceneAudio(${i})" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-xs font-bold">🔄 ဒီကြောင်းပြန်ထုတ်</button>
+            </div>
+          </div>
+          <textarea rows="2" onchange="updateSceneField(${i}, 'text', this.value)" class="w-full bg-[#1a222c] border border-[#2d3b4b] rounded-lg px-3 py-1.5 text-xs text-white outline-none">${escapeHtml(sc.text)}</textarea>
+          ${sc.audioUrl ? `<audio controls src="${sc.audioUrl}" class="w-full h-8"></audio>` : ''}
+        </div>
+      `;
+      }).join('');
+    }
+
+    function selectTimelineScene(idx) {
+      state.selectedTimelineSceneIdx = idx;
+      renderVisualTimeline();
+    }
+
+    function nudgeSelectedTimelineScene(delta) {
+      const idx = state.selectedTimelineSceneIdx;
+      const sc = state.scenes[idx];
+      if (!sc) return;
+      const dur = Math.max(0.4, sc.end - sc.start);
+      sc.start = Math.max(0, Number((sc.start + delta).toFixed(1)));
+      sc.end = Number((sc.start + dur).toFixed(1));
+      if (sc.spokenStart !== null) {
+        sc.spokenStart = Math.max(0, Number((sc.spokenStart + delta).toFixed(2)));
+        sc.spokenEnd = Number((sc.spokenStart + (sc.actualDuration || dur)).toFixed(2));
+      }
+      renderVisualTimeline();
+      renderTimedScenes();
+      renderSceneAudioRows();
+      autoSaveProject();
+    }
+
+    function initTouchTimelineDrag() {
+      const track = document.getElementById('visualTimelineTrack');
+      if (!track) return;
+      let dragIdx = -1, startClientX = 0, origStart = 0, origEnd = 0;
+      const onDown = (clientX, target) => {
+        const blk = target.closest('.timeline-block');
+        if (!blk) return;
+        dragIdx = Number(blk.getAttribute('data-scidx'));
+        if (isNaN(dragIdx) || !state.scenes[dragIdx]) return;
+        state.selectedTimelineSceneIdx = dragIdx;
+        startClientX = clientX;
+        origStart = state.scenes[dragIdx].start;
+        origEnd = state.scenes[dragIdx].end;
+        renderVisualTimeline();
+      };
+      const onMove = (clientX) => {
+        if (dragIdx < 0 || !state.scenes[dragIdx]) return;
+        const rect = track.getBoundingClientRect();
+        const tot = Math.max(1, state.videoDuration || state.masterVoiceDuration || 10);
+        const dt = ((clientX - startClientX) / Math.max(1, rect.width)) * tot;
+        const sc = state.scenes[dragIdx];
+        const dur = Math.max(0.4, origEnd - origStart);
+        sc.start = Math.max(0, Number((origStart + dt).toFixed(1)));
+        sc.end = Number((sc.start + dur).toFixed(1));
+        if (sc.spokenStart !== null) {
+          sc.spokenStart = sc.start;
+          sc.spokenEnd = Number((sc.start + (sc.actualDuration || dur)).toFixed(2));
+        }
+        renderVisualTimeline();
+      };
+      const onUp = () => { if (dragIdx >= 0) { dragIdx = -1; renderTimedScenes(); renderSceneAudioRows(); autoSaveProject(); } };
+      track.addEventListener('mousedown', e => onDown(e.clientX, e.target));
+      window.addEventListener('mousemove', e => onMove(e.clientX));
+      window.addEventListener('mouseup', onUp);
+      track.addEventListener('touchstart', e => { if (e.touches[0]) onDown(e.touches[0].clientX, e.target); }, { passive: true });
+      track.addEventListener('touchmove', e => { if (dragIdx >= 0 && e.touches[0]) { e.preventDefault(); onMove(e.touches[0].clientX); } }, { passive: false });
+      track.addEventListener('touchend', onUp);
+    }
+
+    function downloadMasterWav() {
+      if (state.masterVoiceBuffer) triggerBlobDownload(audioBufferToWavBlob(state.masterVoiceBuffer), 'galaxyteam51_master_voice.wav');
+    }
+
+    async function downloadMixedWav() {
+      if (!state.masterVoiceBuffer) return;
+      const sr = 24000;
+      const len = Math.max(state.masterVoiceBuffer.length, state.bgmBuffer ? state.bgmBuffer.length : 0);
+      const offline = new OfflineAudioContext(2, len, sr);
+      const vSrc = offline.createBufferSource();
+      vSrc.buffer = state.masterVoiceBuffer;
+      const vGain = offline.createGain();
+      vGain.gain.value = state.voiceVolume;
+      vSrc.connect(vGain);
+      vGain.connect(offline.destination);
+      vSrc.start(0);
+      if (state.bgmBuffer) {
+        const bSrc = offline.createBufferSource();
+        bSrc.buffer = state.bgmBuffer;
+        const bGain = offline.createGain();
+        bGain.gain.value = state.bgmVolume;
+        bSrc.connect(bGain);
+        bGain.connect(offline.destination);
+        bSrc.start(0);
+      }
+      triggerBlobDownload(audioBufferToWavBlob(await offline.startRendering()), 'galaxyteam51_voice_plus_bgm.wav');
+    }
+
+    function downloadExactSrt() {
+      if (!state.scenes.length) return showToast('⚠️ စာတန်းမရှိသေးပါ', 'warn');
+      const lines = state.scenes.map((sc, i) => {
+        const win = getSubtitleWindow(i);
+        return `${i + 1}\n${formatSrtTime(win.start)} --> ${formatSrtTime(win.end)}\n${sc.text}\n`;
+      });
+      triggerBlobDownload(new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/plain;charset=utf-8' }), 'galaxyteam51_burmese.srt');
+    }
+
+    /* CANVAS PREVIEW & BLUR DRAG */
+    function setVideoAspectRatio(ratio) {
+      state.aspectRatio = ratio;
+      document.querySelectorAll('.ratio-btn').forEach(btn => {
+        const active = btn.getAttribute('data-ratio') === ratio;
+        btn.className = active
+          ? 'ratio-btn py-1.5 px-2 rounded-lg border text-[11px] font-bold bg-emerald-500/15 border-emerald-500 text-emerald-300'
+          : 'ratio-btn py-1.5 px-2 rounded-lg border text-[11px] font-bold bg-[#1a222c] border-[#2d3b4b] text-slate-400';
+      });
+      const canvas = document.getElementById('previewCanvas');
+      const dims = { '9:16': [720, 1280], '16:9': [1280, 720], '1:1': [1080, 1080], '4:5': [864, 1080], '3:4': [810, 1080], 'original': [state.videoWidth || 720, state.videoHeight || 1280] }[ratio] || [720, 1280];
+      canvas.width = dims[0];
+      canvas.height = dims[1];
+      document.getElementById('canvasResolutionBadge').textContent = `${dims[0]}×${dims[1]} (${ratio})`;
+      renderPreviewCanvasFrame();
+    }
+
+    function setFrameFitMode(fit) {
+      state.frameFitMode = fit;
+      document.querySelectorAll('.fit-btn').forEach(btn => {
+        const active = btn.getAttribute('data-fit') === fit;
+        btn.className = active
+          ? 'fit-btn py-1.5 px-3 rounded-lg border text-[11px] font-bold bg-sky-500/15 border-sky-500 text-sky-300'
+          : 'fit-btn py-1.5 px-3 rounded-lg border text-[11px] font-bold bg-[#1a222c] border-[#2d3b4b] text-slate-400';
+      });
+      renderPreviewCanvasFrame();
+    }
+
+    function applyAutoSafeMaxPreset() {
+      document.getElementById('flipVideoChk').checked = true;
+      document.getElementById('antiScanChk').checked = true;
+      document.getElementById('zoomSlider').value = 108;
+      document.getElementById('vidSpeedSlider').value = 1.04;
+      document.getElementById('brightSlider').value = 104;
+      document.getElementById('contrastSlider').value = 105;
+      onVisualSettingChange();
+      showToast('🛡️ Max Copyright Shield Preset အသုံးပြုပြီးပါပြီ!', 'ok');
+    }
+
+    function onVisualSettingChange() {
+      document.getElementById('zoomVal').textContent = `${document.getElementById('zoomSlider').value}%`;
+      const spd = Number(document.getElementById('vidSpeedSlider').value);
+      document.getElementById('vidSpeedVal').textContent = `${spd.toFixed(2)}x`;
+      const vid = document.getElementById('editSourceVideo');
+      if (vid) vid.playbackRate = spd;
+      document.getElementById('brightVal').textContent = `${document.getElementById('brightSlider').value}%`;
+      document.getElementById('contrastVal').textContent = `${document.getElementById('contrastSlider').value}%`;
+      document.getElementById('blurXVal').textContent = `${document.getElementById('blurXSlider').value}%`;
+      document.getElementById('blurYVal').textContent = `${document.getElementById('blurYSlider').value}%`;
+      document.getElementById('blurWVal').textContent = `${document.getElementById('blurWSlider').value}%`;
+      document.getElementById('blurHVal').textContent = `${document.getElementById('blurHSlider').value}%`;
+      document.getElementById('blurPxVal').textContent = `${document.getElementById('blurPxSlider').value}px`;
+      document.getElementById('subYVal').textContent = `${document.getElementById('subYSlider').value}%`;
+      document.getElementById('subSizeVal').textContent = `${document.getElementById('subSizeSlider').value}px`;
+      document.getElementById('subHoldVal').textContent = `+${Number(document.getElementById('subHoldSlider').value).toFixed(2)}s`;
+      state.voiceVolume = Number(document.getElementById('voiceVolSlider').value) / 100;
+      document.getElementById('voiceVolVal').textContent = `${document.getElementById('voiceVolSlider').value}%`;
+      renderPreviewCanvasFrame();
+    }
+
+    function resetBlurBoxDefault() {
+      document.getElementById('blurXSlider').value = 50;
+      document.getElementById('blurYSlider').value = 84;
+      document.getElementById('blurWSlider').value = 92;
+      document.getElementById('blurHSlider').value = 11;
+      document.getElementById('blurPxSlider').value = 16;
+      onVisualSettingChange();
+    }
+
+    function initInteractiveCanvasBlurDrag() {
+      const canvas = document.getElementById('previewCanvas');
+      if (!canvas) return;
+      const getCanvasPct = (clientX, clientY) => {
+        const rect = canvas.getBoundingClientRect();
+        return {
+          px: Math.max(0, Math.min(100, ((clientX - rect.left) / Math.max(1, rect.width)) * 100)),
+          py: Math.max(0, Math.min(100, ((clientY - rect.top) / Math.max(1, rect.height)) * 100))
+        };
+      };
+      const startDrag = (clientX, clientY) => {
+        if (!document.getElementById('blurEnableChk')?.checked) return;
+        const { px, py } = getCanvasPct(clientX, clientY);
+        const bx = Number(document.getElementById('blurXSlider').value);
+        const by = Number(document.getElementById('blurYSlider').value);
+        const bw = Number(document.getElementById('blurWSlider').value);
+        const bh = Number(document.getElementById('blurHSlider').value);
+        if (Math.abs(px - bx) > bw / 2 + 4 || Math.abs(py - by) > bh / 2 + 4) return;
+        state.isDraggingBlur = true;
+        state.blurDragStartX = px;
+        state.blurDragStartY = py;
+        state.blurInitX = bx;
+        state.blurInitY = by;
+        state.blurInitW = bw;
+        state.blurInitH = bh;
+        state.blurDragMode = (Math.abs(px - (bx + bw / 2)) <= 5 || Math.abs(py - (by + bh / 2)) <= 5) ? 'resize' : 'move';
+      };
+      const moveDrag = (clientX, clientY) => {
+        if (!state.isDraggingBlur) return;
+        const { px, py } = getCanvasPct(clientX, clientY);
+        const dx = px - state.blurDragStartX;
+        const dy = py - state.blurDragStartY;
+        if (state.blurDragMode === 'resize') {
+          document.getElementById('blurWSlider').value = Math.max(20, Math.min(100, Math.round(state.blurInitW + dx * 2)));
+          document.getElementById('blurHSlider').value = Math.max(4, Math.min(30, Math.round(state.blurInitH + dy * 2)));
+        } else {
+          document.getElementById('blurXSlider').value = Math.max(0, Math.min(100, Math.round(state.blurInitX + dx)));
+          document.getElementById('blurYSlider').value = Math.max(5, Math.min(98, Math.round(state.blurInitY + dy)));
+        }
+        onVisualSettingChange();
+      };
+      const endDrag = () => { state.isDraggingBlur = false; };
+      canvas.addEventListener('mousedown', e => startDrag(e.clientX, e.clientY));
+      window.addEventListener('mousemove', e => moveDrag(e.clientX, e.clientY));
+      window.addEventListener('mouseup', endDrag);
+      canvas.addEventListener('touchstart', e => { if (e.touches[0]) startDrag(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+      canvas.addEventListener('touchmove', e => { if (state.isDraggingBlur && e.touches[0]) { e.preventDefault(); moveDrag(e.touches[0].clientX, e.touches[0].clientY); } }, { passive: false });
+      canvas.addEventListener('touchend', endDrag);
+    }
+
+    async function toggleScreenWakeLock() {
+      const btn = document.getElementById('wakeLockBadgeBtn');
+      try {
+        if (state.wakeLockSentinel) {
+          await state.wakeLockSentinel.release();
+          state.wakeLockSentinel = null;
+          if (btn) btn.textContent = '📱 Keep Screen Awake';
+          showToast('📱 Screen Wake-Lock ပိတ်လိုက်ပါပြီ', 'info');
+          return;
+        }
+        if ('wakeLock' in navigator) {
+          state.wakeLockSentinel = await navigator.wakeLock.request('screen');
+          if (btn) btn.textContent = '🔆 Screen Awake ON';
+          showToast('🔆 Export လုပ်နေစဉ် ဖုန်း Screen မပိတ်အောင် ထိန်းထားပေးပါမည်!', 'ok');
+        }
+      } catch (e) {}
+    }
+
+    function drawRoundedRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function wrapCanvasLines(ctx, text, maxWidth) {
+      const chars = Array.from(String(text || ''));
+      const lines = [];
+      let cur = '';
+      for (const ch of chars) {
+        const test = cur + ch;
+        if (ctx.measureText(test).width > maxWidth && cur.length > 0) {
+          lines.push(cur.trim());
+          cur = ch;
+        } else {
+          cur = test;
+        }
+      }
+      if (cur.trim()) lines.push(cur.trim());
+      return lines.slice(0, 3);
+    }
+
+    function renderPreviewCanvasFrame() {
+      const canvas = document.getElementById('previewCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;
+      const H = canvas.height;
+      const vid = document.getElementById('editSourceVideo');
+      const curTime = vid ? (vid.currentTime || 0) : 0;
+
+      ctx.fillStyle = '#070a0e';
+      ctx.fillRect(0, 0, W, H);
+
+      const activeSceneIdx = state.scenes.findIndex((_, i) => {
+        const w = getSubtitleWindow(i);
+        return curTime >= w.start && curTime <= w.end;
+      });
+      const activeScene = activeSceneIdx !== -1 ? state.scenes[activeSceneIdx] : null;
+      const mediaSource = (state.mode === 'horror' && activeScene?.imageObj) ? activeScene.imageObj : (vid && vid.readyState >= 2 ? vid : null);
+
+      if (mediaSource) {
+        const sw = mediaSource.videoWidth || mediaSource.naturalWidth || W;
+        const sh = mediaSource.videoHeight || mediaSource.naturalHeight || H;
+        const zoom = (Number(document.getElementById('zoomSlider').value) || 100) / 100;
+        const flip = document.getElementById('flipVideoChk')?.checked;
+        const bright = document.getElementById('brightSlider').value;
+        const contrast = document.getElementById('contrastSlider').value;
+
+        ctx.save();
+        ctx.filter = `brightness(${bright}%) contrast(${contrast}%)`;
+        ctx.translate(W / 2, H / 2);
+        if (flip) ctx.scale(-1, 1);
+        ctx.scale(zoom, zoom);
+
+        if (state.frameFitMode === 'fit_blur') {
+          const coverScale = Math.max(W / sw, H / sh);
+          ctx.save();
+          ctx.filter = `blur(22px) brightness(55%)`;
+          ctx.drawImage(mediaSource, (-sw * coverScale) / 2, (-sh * coverScale) / 2, sw * coverScale, sh * coverScale);
+          ctx.restore();
+          const fitScale = Math.min(W / sw, H / sh);
+          ctx.drawImage(mediaSource, (-sw * fitScale) / 2, (-sh * fitScale) / 2, sw * fitScale, sh * fitScale);
+        } else {
+          const coverScale = Math.max(W / sw, H / sh);
+          ctx.drawImage(mediaSource, (-sw * coverScale) / 2, (-sh * coverScale) / 2, sw * coverScale, sh * coverScale);
+        }
+        ctx.restore();
+      }
+
+      if (document.getElementById('blurEnableChk')?.checked) {
+        const bx = (Number(document.getElementById('blurXSlider').value) / 100) * W;
+        const by = (Number(document.getElementById('blurYSlider').value) / 100) * H;
+        const bw = (Number(document.getElementById('blurWSlider').value) / 100) * W;
+        const bh = (Number(document.getElementById('blurHSlider').value) / 100) * H;
+        const bpx = Number(document.getElementById('blurPxSlider').value) || 14;
+        ctx.save();
+        ctx.fillStyle = `rgba(12, 16, 22, ${Math.min(0.88, 0.35 + bpx / 48)})`;
+        drawRoundedRect(ctx, bx - bw / 2, by - bh / 2, bw, bh, 12);
+        ctx.fill();
+        if (!state.isExporting) {
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+          ctx.setLineDash([6, 4]);
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+        ctx.restore();
+      }
+
+      const wm = (document.getElementById('watermarkInput')?.value || '').trim();
+      if (wm) {
+        ctx.save();
+        ctx.font = '700 18px Inter, sans-serif';
+        ctx.fillStyle = 'rgba(255,255,255,0.42)';
+        ctx.textAlign = 'right';
+        ctx.fillText(wm, W - 24, 38);
+        ctx.restore();
+      }
+
+      if (document.getElementById('subEnableChk')?.checked && activeScene) {
+        const item = { ...getSubtitleWindow(activeSceneIdx), text: activeScene.text };
+        const subY = (Number(document.getElementById('subYSlider').value) / 100) * H;
+        const subSize = Number(document.getElementById('subSizeSlider').value) || 34;
+        const style = document.getElementById('subStyleSelect').value;
+
+        ctx.save();
+        ctx.font = `700 ${subSize}px "Noto Sans Myanmar", "Padauk", Inter, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const lines = wrapCanvasLines(ctx, item.text, W * 0.88);
+        const lineHeight = subSize * 1.38;
+
+        if (style === 'pill') {
+          const boxH = lines.length * lineHeight + 18;
+          const boxW = Math.min(W * 0.92, Math.max(...lines.map(l => ctx.measureText(l).width)) + 36);
+          ctx.fillStyle = 'rgba(8, 12, 18, 0.82)';
+          drawRoundedRect(ctx, W / 2 - boxW / 2, subY - boxH / 2, boxW, boxH, 14);
+          ctx.fill();
+        }
+
+        lines.forEach((lineText, li) => {
+          const ly = subY - ((lines.length - 1) * lineHeight) / 2 + li * lineHeight;
+          if (style === 'pill') {
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText(lineText, W / 2, ly);
+          } else if (style === 'pop_in') {
+            const elapsedInSub = Math.max(0, curTime - item.start);
+            const popScale = elapsedInSub < 0.16 ? (0.82 + (elapsedInSub / 0.16) * 0.22) : 1.0;
+            ctx.save();
+            ctx.translate(W / 2, ly);
+            ctx.scale(popScale, popScale);
+            ctx.lineWidth = 6;
+            ctx.strokeStyle = '#090d12';
+            ctx.strokeText(lineText, 0, 0);
+            ctx.fillStyle = '#34d399';
+            ctx.fillText(lineText, 0, 0);
+            ctx.restore();
+          } else if (style === 'karaoke') {
+            const subDur = Math.max(0.2, item.end - item.start);
+            const ratio = Math.max(0, Math.min(1, (curTime - item.start) / subDur));
+            const totalW = ctx.measureText(lineText).width;
+            ctx.fillStyle = 'rgba(8, 12, 18, 0.78)';
+            drawRoundedRect(ctx, W / 2 - totalW / 2 - 14, ly - lineHeight * 0.45, totalW + 28, lineHeight * 0.9, 10);
+            ctx.fill();
+            ctx.fillStyle = '#94a3b8';
+            ctx.fillText(lineText, W / 2, ly);
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(W / 2 - totalW / 2, ly - lineHeight * 0.5, totalW * ratio, lineHeight);
+            ctx.clip();
+            ctx.fillStyle = '#fde047';
+            ctx.fillText(lineText, W / 2, ly);
+            ctx.restore();
+          } else if (style === 'neon_cinema') {
+            ctx.shadowColor = '#f43f5e';
+            ctx.shadowBlur = 18;
+            ctx.lineWidth = 4;
+            ctx.strokeStyle = '#881337';
+            ctx.strokeText(lineText, W / 2, ly);
+            ctx.fillStyle = '#fff1f2';
+            ctx.fillText(lineText, W / 2, ly);
+          } else if (style === 'yellow') {
+            ctx.lineWidth = 6;
+            ctx.strokeStyle = '#000000';
+            ctx.strokeText(lineText, W / 2, ly);
+            ctx.fillStyle = '#fde047';
+            ctx.fillText(lineText, W / 2, ly);
+          } else {
+            ctx.shadowColor = '#10b981';
+            ctx.shadowBlur = 14;
+            ctx.fillStyle = '#ecfdf5';
+            ctx.fillText(lineText, W / 2, ly);
+          }
+        });
+        ctx.restore();
+      }
+    }
+
+    function togglePreviewPlayback() {
+      const vid = document.getElementById('editSourceVideo');
+      const btn = document.getElementById('previewPlayBtn');
+      const masterAud = document.getElementById('masterAudioPlayer');
+      const bgmAud = document.getElementById('bgmAudioPlayer');
+      if (!vid || !state.videoLoaded) return;
+
+      if (state.isPlaying) {
+        state.isPlaying = false;
+        vid.pause();
+        if (masterAud) masterAud.pause();
+        if (bgmAud) bgmAud.pause();
+        btn.textContent = '▶️ Play';
+        return;
+      }
+
+      state.isPlaying = true;
+      btn.textContent = '⏸️ Pause';
+      vid.muted = state.exportAudioSource !== 'original';
+      if (state.exportAudioSource === 'burmese_bgm') {
+        if (masterAud && state.masterVoiceUrl) {
+          masterAud.currentTime = vid.currentTime || 0;
+          masterAud.volume = Math.min(1, state.voiceVolume);
+          masterAud.play().catch(() => {});
+        }
+        if (bgmAud && state.bgmAudioUrl) {
+          bgmAud.currentTime = vid.currentTime || 0;
+          bgmAud.volume = Math.min(1, state.bgmVolume * 0.65);
+          bgmAud.play().catch(() => {});
+        }
+      }
+      vid.play().catch(() => {});
+
+      const loop = () => {
+        if (!state.isPlaying) return;
+        const tot = Math.max(1, state.videoDuration || 1);
+        document.getElementById('videoSeekSlider').value = ((vid.currentTime / tot) * 100).toFixed(1);
+        document.getElementById('previewTimeLabel').textContent = `${formatTime(vid.currentTime)} / ${formatTime(state.videoDuration)}`;
+        renderPreviewCanvasFrame();
+        if (vid.ended) { state.isPlaying = false; btn.textContent = '▶️ Play'; return; }
+        requestAnimationFrame(loop);
+      };
+      requestAnimationFrame(loop);
+    }
+
+    function restartPreview() {
+      const vid = document.getElementById('editSourceVideo');
+      if (vid) vid.currentTime = 0;
+      renderPreviewCanvasFrame();
+    }
+
+    function seekPreviewVideo(pct) {
+      const vid = document.getElementById('editSourceVideo');
+      if (!vid || !state.videoLoaded) return;
+      vid.currentTime = (Number(pct) / 100) * (state.videoDuration || 1);
+      renderPreviewCanvasFrame();
+    }
+
+    async function toggleExportVideo() {
+      const vid = document.getElementById('editSourceVideo');
+      const canvas = document.getElementById('previewCanvas');
+      const btn = document.getElementById('exportVideoBtn');
+      const badge = document.getElementById('exportingBadge');
+      const progWrap = document.getElementById('exportProgressWrap');
+      const progBar = document.getElementById('exportProgressBar');
+      const progPct = document.getElementById('exportProgressPct');
+
+      if (state.isExporting) {
+        if (state.exportRecorder && state.exportRecorder.state !== 'inactive') state.exportRecorder.stop();
+        return;
+      }
+      if (!state.videoLoaded) return showToast('⚠️ ဗီဒီယိုဖိုင် အရင်တင်ပေးပါ', 'warn');
+
+      if (state.isPlaying) togglePreviewPlayback();
+      state.isExporting = true;
+      state.exportChunks = [];
+      btn.textContent = '⏹️ Export ရပ်မည်';
+      badge.classList.remove('hidden');
+      progWrap.classList.remove('hidden');
+
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      const mixCtx = new AudioCtx();
+      const dest = mixCtx.createMediaStreamDestination();
+      const canvasStream = canvas.captureStream(30);
+      const combinedStream = new MediaStream([...canvasStream.getVideoTracks(), ...dest.stream.getAudioTracks()]);
+
+      const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus') ? 'video/webm;codecs=vp9,opus' : 'video/webm';
+      const recorder = new MediaRecorder(combinedStream, { mimeType: mime, videoBitsPerSecond: 4500000 });
+      state.exportRecorder = recorder;
+
+      recorder.ondataavailable = e => { if (e.data && e.data.size > 0) state.exportChunks.push(e.data); };
+      recorder.onstop = async () => {
+        state.isExporting = false;
+        vid.pause();
+        btn.textContent = '🎬 ဗီဒီယို + မြန်မာအသံ + BGM + Voice-Locked စာတန်း ပေါင်းထုတ်မည်';
+        badge.classList.add('hidden');
+        await mixCtx.close();
+        triggerBlobDownload(new Blob(state.exportChunks, { type: mime }), `galaxyteam51_${Date.now()}.webm`);
+        showToast('🎉 ဗီဒီယို Export ပြီးဆုံးပြီး Download ဆွဲပြီးပါပြီ!', 'ok');
+      };
+
+      vid.currentTime = 0;
+      vid.muted = true;
+
+      if (state.exportAudioSource === 'burmese_bgm') {
+        if (state.masterVoiceBuffer) {
+          const vSrc = mixCtx.createBufferSource();
+          vSrc.buffer = state.masterVoiceBuffer;
+          const vGain = mixCtx.createGain();
+          vGain.gain.value = state.voiceVolume;
+          vSrc.connect(vGain);
+          vGain.connect(dest);
+          vSrc.start(0);
+        }
+        if (state.bgmBuffer) {
+          const bSrc = mixCtx.createBufferSource();
+          bSrc.buffer = state.bgmBuffer;
+          const bGain = mixCtx.createGain();
+          bGain.gain.value = state.bgmVolume;
+          bSrc.connect(bGain);
+          bGain.connect(dest);
+          bSrc.start(0);
+        }
+      }
+
+      recorder.start(250);
+      vid.play().catch(() => {});
+
+      const tot = Math.max(1, state.videoDuration || 1);
+      const renderLoop = () => {
+        if (!state.isExporting) return;
+        const pct = Math.min(100, Math.round((vid.currentTime / tot) * 100));
+        progPct.textContent = `${pct}%`;
+        progBar.style.width = `${pct}%`;
+        document.getElementById('exportingTimerText').textContent = `Export လုပ်နေသည်... ${pct}%`;
+        renderPreviewCanvasFrame();
+        if (vid.ended || vid.currentTime >= tot - 0.05) {
+          if (recorder.state !== 'inactive') recorder.stop();
+          return;
+        }
+        requestAnimationFrame(renderLoop);
+      };
+      requestAnimationFrame(renderLoop);
+    }
+
+    async function generateViralSeoMetadata() {
+      if (!state.scenes.length) return showToast('⚠️ ဇာတ်ညွှန်း အရင်ထည့်ပေးပါ', 'warn');
+      const btn = document.getElementById('genSeoBtn');
+      btn.disabled = true;
+      btn.textContent = '⏳ AI ခေါင်းစဉ်ရေးနေသည်...';
+      try {
+        const sample = state.scenes.slice(0, 8).map(s => s.text).join(' ');
+        const prompt = `Based on this Burmese video script: "${sample}"
+Generate 3 viral Burmese titles, a catchy short description, and 10 trending hashtags for TikTok, Facebook Reels, and YouTube Shorts.`;
+        const data = await fetchGeminiWithBackoff({ contents: [{ parts: [{ text: prompt }] }] });
+        const out = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('\n') || '';
+        document.getElementById('seoOutputBox').classList.remove('hidden');
+        document.getElementById('seoResultTextarea').value = out.trim();
+        showToast('🚀 Viral Title & Hashtags ရေးပြီးပါပြီ!', 'ok');
+      } catch (e) {
+        showToast('❌ ' + e.message, 'err');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '✨ AI ခေါင်းစဉ်ရေးမည်';
+      }
+    }
+
+    function copySeoOutput() {
+      const ta = document.getElementById('seoResultTextarea');
+      if (!ta) return;
+      ta.select();
+      document.execCommand('copy');
+      showToast('📋 Copy ကူးပြီးပါပြီ!', 'ok');
+    }
+
+    /* SAVE & LOAD PROJECT */
+    function buildProjectSavePayload() {
+      return {
+        version: '2.3',
+        mode: state.mode,
+        coverage: state.coverage,
+        narratorPresetId: state.narratorPresetId,
+        castPresets: state.castPresets,
+        storyHint: document.getElementById('storyHintInput')?.value || '',
+        scenes: state.scenes.map(s => ({
+          id: s.id, start: s.start, end: s.end, character: s.character,
+          originalText: s.originalText || '', text: s.text, imagePrompt: s.imagePrompt || ''
+        })),
+        sfxCues: state.sfxCues
+      };
+    }
+
+    function autoSaveProject() {
+      try { localStorage.setItem(STORAGE_KEY_PROJECT, JSON.stringify(buildProjectSavePayload())); } catch (e) {}
+    }
+
+    function exportProjectJson() {
+      triggerBlobDownload(new Blob([JSON.stringify(buildProjectSavePayload(), null, 2)], { type: 'application/json' }), `galaxyteam51_project_${Date.now()}.json`);
+      showToast('💾 Project (.json) သိမ်းဆည်းပြီးပါပြီ!', 'ok');
+    }
+
+    function applyLoadedProjectData(data) {
+      if (!data) return;
+      if (data.mode) setProjectMode(data.mode);
+      if (data.coverage) setCoverage(data.coverage);
+      if (data.narratorPresetId) {
+        state.narratorPresetId = data.narratorPresetId;
+        const sel = document.getElementById('narratorPresetSelect');
+        if (sel) sel.value = data.narratorPresetId;
+      }
+      if (data.castPresets) state.castPresets = data.castPresets;
+      if (data.storyHint && document.getElementById('storyHintInput')) document.getElementById('storyHintInput').value = data.storyHint;
+      if (Array.isArray(data.sfxCues)) { state.sfxCues = data.sfxCues; renderSfxCueChips(); }
+      if (Array.isArray(data.scenes)) {
+        state.scenes = data.scenes.map((s, i) => ({
+          id: s.id || 'sc_' + i, start: Number(s.start) || 0, end: Number(s.end) || 2,
+          character: s.character || 'Narrator', originalText: s.originalText || '', text: s.text || '',
+          imagePrompt: s.imagePrompt || '', imageUrl: '', imageObj: null, audioBlob: null, audioUrl: '',
+          trimmedBuffer: null, trimmedDuration: 0, spokenStart: null, spokenEnd: null,
+          actualDuration: 0, fitRate: 1.0, status: 'idle'
+        }));
+      }
+      renderDualTranscriptBox();
+      renderTimedScenes();
+      renderCastMapper();
+      renderSceneAudioRows();
+      renderVisualTimeline();
+      updateHorrorReadyCount();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initVoicePresetsUi();
+      initVideoDragAndDrop();
+      initInteractiveCanvasBlurDrag();
+      initTouchTimelineDrag();
+
+      const wfCanvas = document.getElementById('waveformCanvas');
+      if (wfCanvas) {
+        wfCanvas.addEventListener('click', e => {
+          const vid = document.getElementById('editSourceVideo');
+          if (!vid || !state.videoLoaded) return;
+          const rect = wfCanvas.getBoundingClientRect();
+          vid.currentTime = Math.max(0, Math.min(1, (e.clientX - rect.left) / Math.max(1, rect.width))) * (state.videoDuration || 1);
+          drawWaveformCanvas();
+        });
+      }
+
+      const savedSrv = localStorage.getItem(STORAGE_KEY_SERVER);
+      saveServerUrl(savedSrv || DEFAULT_CLOUD_SERVER_URL);
+      const srvInp = document.getElementById('serverUrlInput');
+      if (srvInp) srvInp.value = state.serverUrl;
+
+      const savedGem = localStorage.getItem(STORAGE_KEY_GEMINI);
+      if (savedGem) {
+        const inp = document.getElementById('geminiApiKeyInput');
+        if (inp) inp.value = savedGem;
+        saveGeminiApiKey(savedGem);
+      }
+
+      const savedEngine = localStorage.getItem(STORAGE_KEY_VENGINE);
+      if (savedEngine) setVoiceEngine(savedEngine);
+
+      try {
+        const autoSaved = localStorage.getItem(STORAGE_KEY_PROJECT);
+        if (autoSaved) applyLoadedProjectData(JSON.parse(autoSaved));
+      } catch (e) {}
+
+      renderTimedScenes();
+      renderSceneAudioRows();
+      renderVisualTimeline();
+      checkLocalServerHealth(false);
+    });
+  </script>
+</body>
+</html>
