@@ -3,3 +3,4 @@ uvicorn
 edge-tts
 python-multipart
 yt-dlp
+imageio-ffmpeg

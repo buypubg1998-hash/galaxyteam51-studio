@@ -2,13 +2,15 @@ import os
 import io
 import re
 import uuid
+import json
 import shutil
 import tempfile
 import subprocess
 import edge_tts
+import imageio_ffmpeg
 from fastapi import FastAPI, UploadFile, File, Form, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import Response
+from fastapi.responses import Response, FileResponse
 
 app = FastAPI(title="galaxyteam51 TTS, Demucs & Video Downloader Server")
 
@@ -21,8 +23,18 @@ app.add_middleware(
 )
 
 
+def get_ffmpeg_path() -> str:
+    sys_ffmpeg = shutil.which("ffmpeg")
+    if sys_ffmpeg:
+        return sys_ffmpeg
+    try:
+        return imageio_ffmpeg.get_ffmpeg_exe()
+    except Exception:
+        return ""
+
+
 def is_demucs_installed() -> bool:
-    return shutil.which("demucs") is not None and shutil.which("ffmpeg") is not None
+    return shutil.which("demucs") is not None and bool(get_ffmpeg_path())
 
 
 def is_ytdlp_installed() -> bool:
@@ -32,6 +44,13 @@ def is_ytdlp_installed() -> bool:
 def extract_clean_url(raw_text: str) -> str:
     match = re.search(r"https?://[^\s\]\"'<>]+", raw_text or "")
     return match.group(0).strip() if match else (raw_text or "").strip()
+
+
+@app.get("/")
+async def serve_frontend():
+    if os.path.exists("index.html"):
+        return FileResponse("index.html", media_type="text/html")
+    return {"status": "ok", "message": "galaxyteam51 Backend Server is running"}
 
 
 @app.post("/tts")
@@ -84,7 +103,6 @@ async def separate_vocals(audio: UploadFile = File(...)):
 async def search_videos(q: str = "movie recap", limit: int = 8):
     if not is_ytdlp_installed():
         raise HTTPException(status_code=501, detail="yt-dlp is not installed on server")
-    import json
     safe_limit = max(1, min(12, int(limit)))
     cmd = [
         "yt-dlp",
@@ -92,7 +110,8 @@ async def search_videos(q: str = "movie recap", limit: int = 8):
         "--dump-json",
         "--flat-playlist",
         "--no-warnings",
-        "--skip-download"
+        "--skip-download",
+        "--extractor-args", "youtube:player_client=android,web"
     ]
     proc = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
     results = []
@@ -128,23 +147,29 @@ async def download_video(url: str = Form(...)):
     if not clean_url.startswith("http"):
         raise HTTPException(status_code=400, detail="Valid http/https video link not found")
 
+    ffmpeg_exe = get_ffmpeg_path()
     temp_dir = tempfile.mkdtemp(prefix="ytdlp_")
     try:
         out_tpl = os.path.join(temp_dir, "video.%(ext)s")
+        fmt = "bv*[ext=mp4][height<=1080]+ba[ext=m4a]/b[ext=mp4]/b" if ffmpeg_exe else "b[ext=mp4]/b"
         cmd = [
             "yt-dlp",
-            "-f", "bv*[ext=mp4]+ba[ext=m4a]/b[ext=mp4]/b",
-            "--merge-output-format", "mp4",
+            "-f", fmt,
             "--no-playlist",
             "--no-warnings",
-            "--user-agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+            "--geo-bypass",
+            "--extractor-args", "youtube:player_client=android,ios,web",
+            "--user-agent", "Mozilla/5.0 (Linux; Android 13; SM-G991B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36",
             "-o", out_tpl,
             clean_url
         ]
+        if ffmpeg_exe:
+            cmd.extend(["--ffmpeg-location", ffmpeg_exe, "--merge-output-format", "mp4"])
+
         proc = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
         files = [os.path.join(temp_dir, f) for f in os.listdir(temp_dir) if os.path.isfile(os.path.join(temp_dir, f))]
         if not files:
-            err_msg = (proc.stderr or proc.stdout or "Download failed").strip()[-220:]
+            err_msg = (proc.stderr or proc.stdout or "Download failed").strip()[-240:]
             raise HTTPException(status_code=500, detail=f"Download failed: {err_msg}")
         mp4_path = files[0]
         with open(mp4_path, "rb") as f:
@@ -160,6 +185,8 @@ async def health_check():
         features.append("separate")
     if is_ytdlp_installed():
         features.append("ytdlp")
+    if get_ffmpeg_path():
+        features.append("ffmpeg")
     return {
         "status": "ok",
         "features": features

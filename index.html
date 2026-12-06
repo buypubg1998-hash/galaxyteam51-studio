@@ -828,7 +828,7 @@
           <span id="setupTabConnBadge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-[#121820] text-slate-400 border border-[#2c3947]">စစ်ဆေးနေသည်</span>
         </div>
         <div class="flex flex-col sm:flex-row gap-2.5">
-          <input id="serverUrlInput" type="url" value="https://galaxyteam51-tts.onrender.com" onchange="saveServerUrl(this.value)" class="flex-1 bg-[#121820] border border-[#2c3947] rounded-xl px-4 py-3 text-xs sm:text-sm font-mono text-white outline-none" />
+          <input id="serverUrlInput" type="url" value="https://galaxyteam51-studio-1.onrender.com" onchange="saveServerUrl(this.value)" class="flex-1 bg-[#121820] border border-[#2c3947] rounded-xl px-4 py-3 text-xs sm:text-sm font-mono text-white outline-none" />
           <button type="button" onclick="resetToCloudServerUrl()" class="px-3.5 py-3 rounded-xl bg-[#121820] border border-sky-500/40 text-sky-300 text-xs font-bold">☁️ Cloud Link</button>
           <button type="button" onclick="checkLocalServerHealth(true)" class="px-5 py-3 rounded-xl bg-emerald-500 text-slate-950 text-xs sm:text-sm font-extrabold">🔌 ချိတ်ဆက်မှုစစ်ဆေးမည်</button>
         </div>
@@ -849,7 +849,9 @@
   </main>
 
   <script>
-    const DEFAULT_CLOUD_SERVER_URL = 'https://galaxyteam51-tts.onrender.com';
+    const DEFAULT_CLOUD_SERVER_URL = (typeof window !== 'undefined' && window.location && window.location.origin && window.location.origin.startsWith('http'))
+      ? window.location.origin
+      : 'https://galaxyteam51-studio-1.onrender.com';
     const STORAGE_KEY_SERVER = 'galaxyteam51_server_url_v2';
     const STORAGE_KEY_GEMINI = 'galaxyteam51_gemini_key_v2';
     const STORAGE_KEY_VENGINE = 'galaxyteam51_voice_engine_v2';
@@ -3374,6 +3376,10 @@ Return ONLY a JSON array:
           vSrc.connect(vGain);
           vGain.connect(dest);
           vSrc.start(0);
+        } else if (state.sfxCues && state.sfxCues.length) {
+          for (const cue of state.sfxCues) {
+            renderSfxCueIntoContext(mixCtx, cue.type, cue.time || 0);
+          }
         }
         if (state.bgmBuffer) {
           const bSrc = mixCtx.createBufferSource();
@@ -3508,7 +3514,10 @@ Generate 3 viral Burmese titles, a catchy short description, and 10 trending has
         });
       }
 
-      const savedSrv = localStorage.getItem(STORAGE_KEY_SERVER);
+      let savedSrv = localStorage.getItem(STORAGE_KEY_SERVER);
+      if (savedSrv && savedSrv.includes('galaxyteam51-tts.onrender.com') && DEFAULT_CLOUD_SERVER_URL !== 'https://galaxyteam51-tts.onrender.com') {
+        savedSrv = DEFAULT_CLOUD_SERVER_URL;
+      }
       saveServerUrl(savedSrv || DEFAULT_CLOUD_SERVER_URL);
       const srvInp = document.getElementById('serverUrlInput');
       if (srvInp) srvInp.value = state.serverUrl;
