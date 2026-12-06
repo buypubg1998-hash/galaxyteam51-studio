@@ -21,6 +21,12 @@
         overlay.classList.remove('flex');
       }
     };
+    window.selectInitialWorkflow = function (mode) {
+      if (typeof setProjectMode === 'function') {
+        setProjectMode(mode);
+      }
+      window.dismissWelcomeLauncher();
+    };
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -3683,8 +3689,7 @@ Return ONLY JSON: {"hook": "...", "cliffhanger": "..."}`;
           contents: [{ parts: [{ text: prompt }] }],
           generationConfig: { temperature: 0.7, responseMimeType: 'application/json' }
         });
-        const raw = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('
-') || '{}';
+        const raw = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('\n') || '{}';
         const cleaned = raw.replace(/```(?:json)?\s*([\s\S]*?)```/i, '$1').trim();
         const obj = JSON.parse(cleaned);
         if (obj.hook) {
@@ -3779,8 +3784,7 @@ Write 8 new scenes in Burmese. Return ONLY JSON array:
           contents: [{ parts: [{ text: prompt }] }],
           generationConfig: { temperature: 0.7, responseMimeType: 'application/json' }
         });
-        const raw = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('
-') || '[]';
+        const raw = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('\n') || '[]';
         let cleaned = raw.replace(/```(?:json)?\s*([\s\S]*?)```/i, '$1').trim();
         const aS = cleaned.indexOf('[');
         const aE = cleaned.lastIndexOf(']');
