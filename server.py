@@ -12,7 +12,7 @@ from fastapi import FastAPI, UploadFile, File, Form, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response, FileResponse
 
-app = FastAPI(title="galaxyteam51 TTS, Demucs & Video Downloader Server")
+app = FastAPI(title="galaxyteam51 TTS, Demucs & No-Watermark Video Downloader Server")
 
 app.add_middleware(
     CORSMiddleware,
@@ -151,15 +151,21 @@ async def download_video(url: str = Form(...)):
     temp_dir = tempfile.mkdtemp(prefix="ytdlp_")
     try:
         out_tpl = os.path.join(temp_dir, "video.%(ext)s")
-        fmt = "bv*[ext=mp4][height<=1080]+ba[ext=m4a]/b[ext=mp4]/b" if ffmpeg_exe else "b[ext=mp4]/b"
+        # Prioritize clean/no-watermark streams first across TikTok, Douyin, RedNote & YouTube
+        fmt = (
+            "b[format_id*=nowm]/b[format_id*=no_watermark]/b[format_id*=h264_540p_0]/"
+            "bv*[ext=mp4][height<=1080]+ba[ext=m4a]/b[ext=mp4]/b"
+            if ffmpeg_exe else
+            "b[format_id*=nowm]/b[format_id*=no_watermark]/b[ext=mp4]/b"
+        )
         cmd = [
             "yt-dlp",
             "-f", fmt,
             "--no-playlist",
             "--no-warnings",
             "--geo-bypass",
-            "--extractor-args", "youtube:player_client=android,ios,web",
-            "--user-agent", "Mozilla/5.0 (Linux; Android 13; SM-G991B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36",
+            "--extractor-args", "youtube:player_client=android,ios,web;tiktok:api_hostname=api22-normal-c-useast2a.tiktokv.com",
+            "--user-agent", "Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1",
             "-o", out_tpl,
             clean_url
         ]
