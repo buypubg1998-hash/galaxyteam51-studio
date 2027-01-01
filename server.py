@@ -9,9 +9,17 @@ import urllib.request
 from fastapi import FastAPI, Form, UploadFile, File, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response, FileResponse
+from pydantic import BaseModel
 import edge_tts
 
 app = FastAPI(title="galaxyteam51 Studio Server")
+
+
+class AiGenerateRequest(BaseModel):
+    api_key: str = ""
+    model: str
+    payload: dict
+
 
 app.add_middleware(
     CORSMiddleware,
@@ -44,6 +52,131 @@ def is_demucs_installed():
 def extract_clean_url(raw: str) -> str:
     m = re.search(r"https?://[^\s\]\"'<>]+", str(raw or ""))
     return m.group(0).strip() if m else str(raw or "").strip()
+
+
+def _openai_messages_from_gemini(payload: dict) -> list:
+    messages = []
+    for content in payload.get("contents", []):
+        role = "assistant" if content.get("role") == "model" else "user"
+        parts = content.get("parts", [])
+        text_parts = []
+        multimodal_parts = []
+        for part in parts:
+            text = part.get("text")
+            if isinstance(text, str):
+                text_parts.append(text)
+                multimodal_parts.append({"type": "text", "text": text})
+                continue
+            image = part.get("inline_data") or part.get("inlineData")
+            if isinstance(image, dict) and image.get("data"):
+                mime_type = image.get("mime_type") or image.get("mimeType") or "image/jpeg"
+                multimodal_parts.append({
+                    "type": "image_url",
+                    "image_url": {"url": f"data:{mime_type};base64,{image['data']}"},
+                })
+        if multimodal_parts:
+            messages.append({
+                "role": role,
+                "content": multimodal_parts if any(p["type"] == "image_url" for p in multimodal_parts) else "\n".join(text_parts),
+            })
+    return messages
+
+
+def _gemini_response_from_openai(response_data: dict) -> dict:
+    choices = response_data.get("choices") or []
+    if not choices:
+        raise HTTPException(status_code=502, detail="Agent Router returned no choices")
+    message = choices[0].get("message") or {}
+    content = message.get("content") or ""
+    if isinstance(content, list):
+        content = "".join(
+            item.get("text", "")
+            for item in content
+            if isinstance(item, dict) and isinstance(item.get("text"), str)
+        )
+    if not isinstance(content, str):
+        raise HTTPException(status_code=502, detail="Agent Router returned an unsupported response")
+    return {"candidates": [{"content": {"parts": [{"text": content}]}}]}
+
+
+@app.post("/ai/generate")
+async def generate_ai(request: AiGenerateRequest):
+    api_key = request.api_key.strip() or os.getenv("OPENAI_API_KEY", "").strip()
+    if api_key.startswith("AIza"):
+        provider = "Google Gemini"
+        url = (
+            "https://generativelanguage.googleapis.com/v1beta/models/"
+            f"{urllib.parse.quote(request.model, safe='')}:generateContent"
+            f"?key={urllib.parse.quote(api_key, safe='')}"
+        )
+        body = request.payload
+        headers = {"Content-Type": "application/json"}
+    elif api_key.startswith("sk-"):
+        provider = "Agent Router"
+        base_url = os.getenv("OPENAI_BASE_URL", "").strip().rstrip("/")
+        if not base_url:
+            raise HTTPException(
+                status_code=503,
+                detail="Agent Router is not configured: set OPENAI_BASE_URL on the server",
+            )
+        if request.payload.get("generationConfig", {}).get("responseModalities") == ["AUDIO"]:
+            raise HTTPException(
+                status_code=400,
+                detail="Agent Router text API cannot generate Gemini audio; choose a Gemini key or another voice engine",
+            )
+        messages = _openai_messages_from_gemini(request.payload)
+        if not messages:
+            raise HTTPException(status_code=400, detail="No supported message content was provided")
+        generation_config = request.payload.get("generationConfig", {})
+        body = {
+            "model": os.getenv("OPENAI_MODEL", "").strip() or "gpt-4o-mini",
+            "messages": messages,
+        }
+        if isinstance(generation_config.get("temperature"), (int, float)):
+            body["temperature"] = generation_config["temperature"]
+        if generation_config.get("responseMimeType") == "application/json":
+            body["response_format"] = {"type": "json_object"}
+        url = f"{base_url}/chat/completions"
+        headers = {
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {api_key}",
+        }
+    else:
+        raise HTTPException(status_code=400, detail="API key must start with AIza or sk-")
+
+    model_label = body.get("model", request.model) if isinstance(body, dict) else request.model
+    print(f"[AI Provider] {provider} request; model={model_label}")
+    req = urllib.request.Request(
+        url,
+        data=json.dumps(body).encode("utf-8"),
+        headers=headers,
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=120) as response:
+            response_data = json.loads(response.read().decode("utf-8"))
+    except urllib.error.HTTPError as error:
+        error_body = error.read().decode("utf-8", errors="replace")
+        raise HTTPException(
+            status_code=502,
+            detail=f"{provider} request failed (HTTP {error.code}): {error_body[:400]}",
+        ) from error
+    except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as error:
+        raise HTTPException(status_code=502, detail=f"{provider} request failed: {error}") from error
+
+    if provider == "Agent Router":
+        return _gemini_response_from_openai(response_data)
+    return response_data
+
+
+@app.get("/ai/config")
+async def ai_config():
+    api_key = os.getenv("OPENAI_API_KEY", "").strip()
+    provider = "agent_router" if api_key.startswith("sk-") else "none"
+    return {
+        "provider": provider,
+        "configured": provider == "agent_router" and bool(os.getenv("OPENAI_BASE_URL", "").strip()),
+    }
 
 
 @app.get("/")

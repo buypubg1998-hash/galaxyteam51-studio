@@ -210,6 +210,7 @@
           </div>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
+          <span id="headerActiveApiBadge" class="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-1 text-[9px] sm:text-[10px] font-bold text-amber-200">⚠️ API Key မရှိ</span>
           <button type="button" onclick="switchTab('engine')" id="headerGeminiBadge" title="Gemini API Key" class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-[#161e27] text-amber-300 border border-amber-500/40 text-sm leading-none">🔑</button>
           <button type="button" onclick="switchTab('engine')" id="headerConnBadge" title="Server အခြေအနေ" class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-[#161e27] border border-[#2c3947] leading-none">
             <span class="w-2.5 h-2.5 rounded-full bg-slate-500 shrink-0"></span>
@@ -1002,12 +1003,12 @@
     <section id="tab-engine" class="tab-panel hidden space-y-5">
       <div class="bg-[#161e27] border border-[#24303e] rounded-2xl p-4 sm:p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 class="text-sm sm:text-base font-bold text-white">🔑 Gemini API Key (AI ဇာတ်ညွှန်းထုတ်ခြင်း &amp; စာတန်းဖျောက်ခြင်းအတွက် မရှိမဖြစ်)</h2>
+          <h2 class="text-sm sm:text-base font-bold text-white">🔑 AI API Key (ဇာတ်ညွှန်းထုတ်ခြင်း &amp; စာတန်းဖျောက်ခြင်း)</h2>
           <span id="geminiKeyStatusBadge" class="text-xs font-semibold text-amber-300 bg-amber-500/10 px-3 py-1 rounded-full border border-amber-500/30">⚠️ Key ထည့်ရန် လိုအပ်သည်</span>
         </div>
-        <p class="text-xs text-slate-400">Render / Browser တွင် အသုံးပြုပါက Google AI Studio မှ အခမဲ့ရယူထားသော Gemini API Key (`AIzaSy...`) ကို တစ်ကြိမ်ထည့်ထားရုံဖြင့် Browser ထဲတွင် အမြဲမှတ်ထားပေးပါမည်။</p>
+        <p class="text-xs text-slate-400">`AIza...` ဖြင့်စသော Key သည် Google Gemini၊ `sk-...` ဖြင့်စသော Key သည် server တွင် `OPENAI_BASE_URL` သတ်မှတ်ထားသော Agent Router ကို အလိုအလျောက်သုံးပါမည်။ Agent Router အတွက် Render Environment တွင် `OPENAI_API_KEY`, `OPENAI_BASE_URL` (လိုအပ်လျှင် `OPENAI_MODEL`) သတ်မှတ်နိုင်ပါသည်။ Browser key ကို ဤစက်တွင်းတွင် သိမ်းထားပါမည်။</p>
         <div class="flex flex-col sm:flex-row gap-2.5">
-          <input id="geminiApiKeyInput" type="password" placeholder="AIzaSy... (Google AI Studio API Key ထည့်ပါ)" onchange="saveGeminiApiKey(this.value)" oninput="saveGeminiApiKey(this.value)" class="flex-1 bg-[#11171f] border border-[#2c3947] focus:border-emerald-500 rounded-xl px-4 py-3 text-xs sm:text-sm font-mono text-white outline-none" />
+          <input id="geminiApiKeyInput" type="password" placeholder="AIza... (သို့) sk-... API Key ထည့်ပါ" onchange="saveGeminiApiKey(this.value)" oninput="saveGeminiApiKey(this.value)" class="flex-1 bg-[#11171f] border border-[#2c3947] focus:border-emerald-500 rounded-xl px-4 py-3 text-xs sm:text-sm font-mono text-white outline-none" />
           <button type="button" onclick="testGeminiApiKey()" class="px-5 py-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs sm:text-sm font-extrabold">🔌 Key စစ်ဆေးမည်</button>
         </div>
       </div>
@@ -1096,6 +1097,7 @@
       serverOnline: false,
       serverHasSeparate: false,
       serverHasYtdlp: false,
+      serverApiProvider: 'none',
       voiceEngine: 'edge_server',
       userGeminiKey: '',
       mode: 'recap',
@@ -1337,6 +1339,7 @@
         const res = await fetch(`${state.serverUrl}/health`, { method: 'GET' });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
+        await refreshAiConfig();
         const feats = Array.isArray(data.features) ? data.features : [];
         state.serverOnline = true;
         state.serverHasSeparate = feats.includes('separate');
@@ -1352,6 +1355,8 @@
         if (notify) showToast('✅ Server ချိတ်ဆက်မှု အောင်မြင်ပါသည်!', 'ok');
       } catch (e) {
         state.serverOnline = false;
+        state.serverApiProvider = 'none';
+        updateGeminiKeyIndicators();
         state.serverHasSeparate = false;
         state.serverHasYtdlp = false;
         if (hdrBadge) { hdrBadge.innerHTML = '<span class="w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0"></span>'; hdrBadge.title = `Server Waking — ${state.serverUrl}`; }
@@ -1362,19 +1367,45 @@
       }
     }
 
+    async function refreshAiConfig() {
+      try {
+        const res = await fetch(`${state.serverUrl}/ai/config`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const config = await res.json();
+        state.serverApiProvider = config.configured && config.provider === 'agent_router'
+          ? 'agent_router'
+          : 'none';
+      } catch (e) {
+        state.serverApiProvider = 'none';
+      }
+      updateGeminiKeyIndicators();
+    }
+
     function updateGeminiKeyIndicators() {
-      const hasKey = Boolean(getActiveGeminiApiKey());
+      const provider = getActiveApiProvider();
+      const hasKey = provider !== 'none';
       const badge = document.getElementById('geminiKeyStatusBadge');
       const hdrBtn = document.getElementById('headerGeminiBadge');
+      const activeBadge = document.getElementById('headerActiveApiBadge');
+      const providerLabel = provider === 'agent_router' ? 'Agent Router' : 'Google Gemini';
+      const providerEmoji = provider === 'agent_router' ? '🟢' : '🔵';
+      const badgeClass = provider === 'agent_router'
+        ? 'text-xs font-semibold text-emerald-300 bg-emerald-500/10 px-3 py-1 rounded-full border border-emerald-500/30'
+        : 'text-xs font-semibold text-sky-300 bg-sky-500/10 px-3 py-1 rounded-full border border-sky-500/30';
       if (badge) {
-        badge.textContent = hasKey ? '✅ Gemini API Key Ready' : '⚠️ Key ထည့်ရန် လိုအပ်သည်';
-        badge.className = hasKey
-          ? 'text-xs font-semibold text-emerald-300 bg-emerald-500/10 px-3 py-1 rounded-full border border-emerald-500/30'
-          : 'text-xs font-semibold text-amber-300 bg-amber-500/10 px-3 py-1 rounded-full border border-amber-500/30';
+        badge.textContent = hasKey ? `${providerEmoji} Active API: ${providerLabel}` : '⚠️ API Key ထည့်ရန် လိုအပ်သည်';
+        badge.className = hasKey ? badgeClass : 'text-xs font-semibold text-amber-300 bg-amber-500/10 px-3 py-1 rounded-full border border-amber-500/30';
+      }
+      if (activeBadge) {
+        activeBadge.textContent = hasKey ? `${providerEmoji} ${providerLabel}` : '⚠️ API Key မရှိ';
+        activeBadge.title = hasKey ? `Active API: ${providerLabel}` : 'API Key ထည့်ရန် လိုအပ်သည်';
+        activeBadge.className = hasKey
+          ? `inline-flex items-center gap-1 rounded-full border px-2 py-1 text-[9px] sm:text-[10px] font-bold ${provider === 'agent_router' ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-200' : 'border-sky-500/30 bg-sky-500/10 text-sky-200'}`
+          : 'inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-1 text-[9px] sm:text-[10px] font-bold text-amber-200';
       }
       if (hdrBtn) {
         hdrBtn.textContent = '🔑';
-        hdrBtn.title = hasKey ? 'Gemini API Key Ready' : 'Gemini API Key ထည့်ရန် လိုအပ်သည်';
+        hdrBtn.title = hasKey ? `${providerLabel} API Key Ready` : 'API Key ထည့်ရန် လိုအပ်သည်';
         hdrBtn.className = hasKey
           ? 'inline-flex items-center justify-center w-8 h-8 rounded-full bg-[#161e27] text-emerald-300 border border-emerald-500/50 text-sm leading-none'
           : 'inline-flex items-center justify-center w-8 h-8 rounded-full bg-[#161e27] text-amber-300 border border-amber-500/40 text-sm leading-none';
@@ -1391,12 +1422,19 @@
       return (state.userGeminiKey || apiKey || '').trim();
     }
 
+    function getActiveApiProvider(key = getActiveGeminiApiKey()) {
+      if (!key) return state.serverApiProvider;
+      if (key.startsWith('AIza')) return 'gemini';
+      if (key.startsWith('sk-')) return 'agent_router';
+      return 'none';
+    }
+
     function ensureGeminiKeyOrPrompt() {
-      if (getActiveGeminiApiKey()) return true;
+      if (getActiveGeminiApiKey() || state.serverApiProvider !== 'none') return true;
       openModal(
-        '🔑 Gemini API Key ထည့်သွင်းရန် လိုအပ်ပါသည်',
-        `<p class="text-xs text-slate-300">AI ဖြင့် ဇာတ်ညွှန်းရေးရန်နှင့် စာတန်းနေရာရှာရန် သင်၏ <b>Gemini API Key</b> ကို ထည့်သွင်းပေးပါ (Browser ထဲတွင် တစ်ကြိမ်သာ ထည့်ထားရန် လိုအပ်ပါသည်)။</p>
-         <input id="quickModalGeminiKeyInp" type="password" placeholder="AIzaSy..." class="w-full bg-[#11171f] border border-emerald-500/50 rounded-xl px-3.5 py-2.5 text-xs font-mono text-white outline-none" />`,
+        '🔑 AI API Key ထည့်သွင်းရန် လိုအပ်ပါသည်',
+        `<p class="text-xs text-slate-300">Google Gemini အတွက် <b>AIza...</b> သို့မဟုတ် Agent Router အတွက် <b>sk-...</b> API Key ထည့်ပါ။</p>
+         <input id="quickModalGeminiKeyInp" type="password" placeholder="AIza... သို့မဟုတ် sk-..." class="w-full bg-[#11171f] border border-emerald-500/50 rounded-xl px-3.5 py-2.5 text-xs font-mono text-white outline-none" />`,
         `<button type="button" onclick="closeModal()" class="px-3.5 py-2 rounded-xl bg-[#1e2733] text-slate-300 text-xs font-bold">ပိတ်မည်</button>
          <button type="button" onclick="saveQuickModalGeminiKey()" class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-extrabold">💾 သိမ်းပြီး ဆက်လုပ်မည်</button>`
       );
@@ -1410,34 +1448,41 @@
       const tab4Inp = document.getElementById('geminiApiKeyInput');
       if (tab4Inp) tab4Inp.value = val;
       closeModal();
-      showToast('✅ Gemini API Key သိမ်းဆည်းပြီးပါပြီ — ခလုတ်ကို ပြန်နှိပ်နိုင်ပါပြီ!', 'ok');
+      showToast('✅ API Key သိမ်းဆည်းပြီးပါပြီ — ခလုတ်ကို ပြန်နှိပ်နိုင်ပါပြီ!', 'ok');
     }
 
     async function testGeminiApiKey() {
       if (!ensureGeminiKeyOrPrompt()) return;
+      const provider = getActiveApiProvider();
       try {
         await fetchGeminiWithBackoff({ contents: [{ parts: [{ text: 'Reply OK' }] }] });
-        showToast('✅ Gemini AI ချိတ်ဆက်မှု အလုပ်လုပ်ပါသည်!', 'ok');
+        showToast(`✅ ${provider === 'agent_router' ? 'Agent Router' : 'Google Gemini'} ချိတ်ဆက်မှု အလုပ်လုပ်ပါသည်!`, 'ok');
       } catch (e) {
-        showToast('❌ စစ်ဆေးမှု မအောင်မြင်ပါ: ' + e.message, 'err');
+        showToast(`❌ ${provider === 'agent_router' ? 'Agent Router' : 'Google Gemini'} စစ်ဆေးမှု မအောင်မြင်ပါ: ` + e.message, 'err');
       }
     }
 
     async function fetchGeminiWithBackoff(payload, models = GEMINI_TEXT_MODELS) {
       const activeKey = getActiveGeminiApiKey();
-      if (!activeKey) {
+      const provider = getActiveApiProvider(activeKey);
+      if (!activeKey && provider === 'none') {
         ensureGeminiKeyOrPrompt();
-        throw new Error('Gemini API Key မထည့်ရသေးပါ');
+        throw new Error('AI API Key မထည့်ရသေးပါ');
+      }
+      if (provider === 'none') {
+        throw new Error('API Key သည် AIza သို့မဟုတ် sk- ဖြင့် စရပါမည်');
+      }
+      if (provider === 'agent_router' && payload?.generationConfig?.responseModalities?.includes('AUDIO')) {
+        throw new Error('Agent Router သည် Gemini အသံထုတ်လုပ်မှုကို မပံ့ပိုးပါ — Gemini API Key သို့မဟုတ် အခြား Voice Engine ကိုရွေးပါ');
       }
       let lastErr = null;
       for (const model of models) {
         for (let attempt = 0; attempt < 2; attempt++) {
           try {
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(activeKey)}`;
-            const res = await fetch(url, {
+            const res = await fetch(`${state.serverUrl}/ai/generate`, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(payload)
+              body: JSON.stringify({ api_key: activeKey, model, payload })
             });
             if (!res.ok) {
               const errTxt = await res.text();
