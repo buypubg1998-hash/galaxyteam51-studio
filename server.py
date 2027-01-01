@@ -15,7 +15,7 @@ import edge_tts
 app = FastAPI(title="galaxyteam51 Studio Server")
 
 DEFAULT_OPENAI_BASE_URL = "https://agentrouter.org/v1"
-DEFAULT_OPENAI_MODEL = "gpt-5.6-sol"
+DEFAULT_OPENAI_MODEL = "deepseek-v4.1-flash"
 
 
 class AiGenerateRequest(BaseModel):
