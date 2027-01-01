@@ -14,6 +14,9 @@ import edge_tts
 
 app = FastAPI(title="galaxyteam51 Studio Server")
 
+DEFAULT_OPENAI_BASE_URL = "https://agentrouter.org/v1"
+DEFAULT_OPENAI_MODEL = "gpt-5.6-sol"
+
 
 class AiGenerateRequest(BaseModel):
     api_key: str = ""
@@ -113,12 +116,7 @@ async def generate_ai(request: AiGenerateRequest):
         headers = {"Content-Type": "application/json"}
     elif api_key.startswith("sk-"):
         provider = "Agent Router"
-        base_url = os.getenv("OPENAI_BASE_URL", "").strip().rstrip("/")
-        if not base_url:
-            raise HTTPException(
-                status_code=503,
-                detail="Agent Router is not configured: set OPENAI_BASE_URL on the server",
-            )
+        base_url = (os.getenv("OPENAI_BASE_URL") or DEFAULT_OPENAI_BASE_URL).strip().rstrip("/")
         if request.payload.get("generationConfig", {}).get("responseModalities") == ["AUDIO"]:
             raise HTTPException(
                 status_code=400,
@@ -129,7 +127,7 @@ async def generate_ai(request: AiGenerateRequest):
             raise HTTPException(status_code=400, detail="No supported message content was provided")
         generation_config = request.payload.get("generationConfig", {})
         body = {
-            "model": os.getenv("OPENAI_MODEL", "").strip() or "gpt-4o-mini",
+            "model": os.getenv("OPENAI_MODEL", "").strip() or DEFAULT_OPENAI_MODEL,
             "messages": messages,
         }
         if isinstance(generation_config.get("temperature"), (int, float)):
@@ -175,7 +173,7 @@ async def ai_config():
     provider = "agent_router" if api_key.startswith("sk-") else "none"
     return {
         "provider": provider,
-        "configured": provider == "agent_router" and bool(os.getenv("OPENAI_BASE_URL", "").strip()),
+        "configured": provider == "agent_router",
     }
 
 
