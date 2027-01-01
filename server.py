@@ -121,6 +121,164 @@ async def generate_tts(
     finally:
         shutil.rmtree(temp_dir, ignore_errors=True)
 
+def mcp_call(method: str, args: dict = None, timeout: int = 15):
+    payload = {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": method,
+        "params": args or {},
+    }
+    data = json.dumps(payload).encode("utf-8")
+    req = urllib.request.Request(
+        "http://127.0.0.1:17862/mcp",
+        data=data,
+        headers={
+            "Content-Type": "application/json",
+            "Accept": "text/event-stream, application/json",
+        },
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        text = resp.read().decode("utf-8", errors="replace")
+    for line in text.splitlines():
+        line = line.strip()
+        if line.startswith("data: "):
+            json_str = line[len("data: "):].strip()
+            if json_str:
+                try:
+                    return json.loads(json_str)
+                except Exception:
+                    continue
+    try:
+        return json.loads(text)
+    except Exception:
+        return {"error": "unable to parse Nara MCP response", "raw": text[:500]}
+
+
+def _collect_audio_path_candidates(node, candidates: list):
+    """Walk an MCP result node of any shape and collect audio file paths."""
+    if not isinstance(node, (dict, list)):
+        return
+    if isinstance(node, list):
+        for item in node:
+            _collect_audio_path_candidates(item, candidates)
+        return
+
+    # Direct path-like keys (structuredContent or plain result objects)
+    for key in ("path", "sourcePath", "file", "file_path", "audioPath", "output"):
+        val = node.get(key)
+        if isinstance(val, str) and val:
+            candidates.append(val)
+
+    # Content text parts: MCP tools/call returns JSON inside {"type":"text","text":"{...}"}
+    text_val = node.get("text")
+    if isinstance(text_val, str) and text_val:
+        try:
+            parsed = json.loads(text_val)
+            if isinstance(parsed, dict):
+                for key in ("path", "sourcePath", "file", "file_path", "audioPath", "output"):
+                    val = parsed.get(key)
+                    if isinstance(val, str) and val:
+                        candidates.append(val)
+        except Exception:
+            pass
+        for token in text_val.replace("\\", "/").split():
+            if (token.startswith("C:/") or token.startswith("c:/")) and (
+                token.lower().endswith(".wav") or token.lower().endswith(".mp3")
+            ):
+                candidates.append(token)
+
+    for sub in node.values():
+        if isinstance(sub, (dict, list)):
+            _collect_audio_path_candidates(sub, candidates)
+
+
+def extract_nara_audio_path(mcp_result: dict):
+    if not isinstance(mcp_result, dict):
+        return None
+    candidates = []
+    _collect_audio_path_candidates(mcp_result, candidates)
+    for path in candidates:
+        clean = str(path).strip()
+        if clean and os.path.exists(clean):
+            return clean
+    return candidates[0] if candidates else None
+
+
+@app.get("/nara_voices")
+async def nara_voices():
+    try:
+        mcp = mcp_call("tools/call", {"name": "nara_list_voices", "arguments": {}}, timeout=10)
+        voices = []
+        sc = mcp.get("structuredContent") if isinstance(mcp, dict) else None
+        if isinstance(sc, dict) and isinstance(sc.get("voices"), list):
+            voices = sc["voices"]
+        else:
+            content = mcp.get("content") if isinstance(mcp, dict) else None
+            if isinstance(content, list):
+                for item in content:
+                    if isinstance(item, dict) and isinstance(item.get("text"), str):
+                        try:
+                            parsed = json.loads(item["text"])
+                            if isinstance(parsed, dict) and isinstance(parsed.get("voices"), list):
+                                voices = parsed["voices"]
+                                break
+                        except Exception:
+                            continue
+        return {"voices": voices or [
+            {"id": "shoon", "name": "Shoon"},
+            {"id": "thazin", "name": "Thazin"},
+            {"id": "ko-banyar", "name": "Ko Banyar"},
+            {"id": "htet-myat", "name": "Htet Myat"},
+        ]}
+    except Exception as e:
+        return {"voices": [
+            {"id": "shoon", "name": "Shoon"},
+            {"id": "thazin", "name": "Thazin"},
+            {"id": "ko-banyar", "name": "Ko Banyar"},
+            {"id": "htet-myat", "name": "Htet Myat"},
+        ], "error": str(e)}
+
+
+@app.post("/nara_tts")
+async def nara_tts(
+    text: str = Form(...),
+    voice: str = Form("shoon"),
+    speed: str = Form("0"),
+    pitch: str = Form("0"),
+):
+    clean_text = str(text or "").strip()
+    if not clean_text:
+        raise HTTPException(status_code=400, detail="Text is empty")
+
+    valid_voices = {"shoon", "thazin", "ko-banyar", "htet-myat"}
+    if voice not in valid_voices:
+        voice = "shoon"
+
+    try:
+        mcp_result = mcp_call(
+            "tools/call",
+            {"name": "nara_speak", "arguments": {"text": clean_text, "voice": voice}},
+            timeout=120,
+        )
+        wav_path = extract_nara_audio_path(mcp_result)
+        print(f"[nara_tts] voice={voice} wav_path={wav_path!r}")
+        if wav_path and os.path.exists(wav_path):
+            with open(wav_path, "rb") as f:
+                return Response(
+                    content=f.read(),
+                    media_type="audio/wav",
+                    headers={"X-Audio-Source": "nara"},
+                )
+        print(f"[nara_tts] no audio file from Nara (fallback to Edge-TTS): {str(mcp_result)[:300]}")
+    except Exception as e:
+        print(f"[Nara MCP fallback] Nara unavailable for voice={voice}: {e}")
+
+    fallback = await generate_tts(text=clean_text, voice="my-MM-ThihaNeural", speed=speed, pitch=pitch)
+    fallback.headers["X-Audio-Source"] = "edge-tts-fallback"
+    return fallback
+
+
 
 @app.get("/proxy_image")
 async def proxy_image(

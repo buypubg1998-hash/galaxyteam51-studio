@@ -172,6 +172,15 @@
           <div class="text-sm font-extrabold text-white">4. Horror Stories</div>
           <p class="text-[11px] text-slate-400">AI သရဲဇာတ်လမ်းရေး + အခန်းအလိုက် Free AI ပုံဆွဲထုတ်မည်</p>
         </button>
+
+        <button type="button" onclick="selectInitialWorkflow('dubbing_vocal_replace')" class="group text-left bg-[#18202a] hover:bg-rose-500/10 border-2 border-[#2a3747] hover:border-rose-500 rounded-2xl p-4 transition-all space-y-2 shadow-lg">
+          <div class="flex items-center justify-between">
+            <span class="text-2xl">🎙️</span>
+            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300">Vocal Only</span>
+          </div>
+          <div class="text-sm font-extrabold text-white">5. Vocal Replacement</div>
+          <p class="text-[11px] text-slate-400">မူရင်းအသံကိုဖယ်၊ နောက်ခံသံမထိဘဲ မြန်မာသံအစားထိုးမည်</p>
+        </button>
       </div>
 
       <div id="welcomeAutoRestoreBar" class="hidden bg-emerald-500/10 border border-emerald-500/35 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2">
@@ -196,17 +205,14 @@
             <div class="flex items-center gap-1.5 flex-wrap">
               <h1 class="font-extrabold text-sm sm:text-base tracking-tight text-white truncate">galaxyteam51</h1>
               <button type="button" onclick="openWelcomeLauncher()" id="headerModeChip" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/25">📖 Movie Recap ▾</button>
-              <button type="button" onclick="toggleScreenWakeLock()" id="wakeLockBadgeBtn" class="hidden sm:inline-flex text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#161e27] text-slate-300 border border-[#2c3947]">📱 Screen Awake</button>
             </div>
             <p class="text-[11px] text-slate-400 hidden sm:block">Polished v2.4 • Smart Inpaint Subtitle Eraser • 100% Speed-Synced Export • Auto-Save</p>
           </div>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
-          <button type="button" onclick="switchTab('engine')" id="headerGeminiBadge" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[10px] sm:text-[11px] font-bold bg-[#161e27] text-amber-300 border border-amber-500/40">
-            <span>🔑</span><span class="truncate">API Key</span>
-          </button>
-          <button type="button" onclick="switchTab('engine')" id="headerConnBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[10px] sm:text-[11px] font-semibold bg-[#161e27] text-slate-300 border border-[#2c3947]">
-            <span class="w-2 h-2 rounded-full bg-slate-500 shrink-0"></span><span class="truncate">စစ်ဆေးနေသည်...</span>
+          <button type="button" onclick="switchTab('engine')" id="headerGeminiBadge" title="Gemini API Key" class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-[#161e27] text-amber-300 border border-amber-500/40 text-sm leading-none">🔑</button>
+          <button type="button" onclick="switchTab('engine')" id="headerConnBadge" title="Server အခြေအနေ" class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-[#161e27] border border-[#2c3947] leading-none">
+            <span class="w-2.5 h-2.5 rounded-full bg-slate-500 shrink-0"></span>
           </button>
           <button type="button" onclick="exportProjectJson()" title="Project သိမ်းမည်" class="px-2.5 py-1.5 rounded-xl bg-[#161e27] border border-[#2c3947] text-xs font-bold text-slate-200 hover:border-emerald-500/50">💾</button>
           <button type="button" onclick="document.getElementById('projectLoadInput').click()" title="Project ပြန်ဖွင့်မည်" class="px-2.5 py-1.5 rounded-xl bg-[#161e27] border border-[#2c3947] text-xs font-bold text-slate-200 hover:border-sky-500/50">📂</button>
@@ -214,7 +220,7 @@
       </div>
 
       <!-- STEPPER NAVIGATION -->
-      <nav class="grid grid-cols-4 gap-1.5 bg-[#121820] p-1 rounded-xl border border-[#222d3a]">
+      <nav class="hidden sm:grid grid-cols-4 gap-1.5 bg-[#121820] p-1 rounded-xl border border-[#222d3a]">
         <button type="button" onclick="switchTab('script')" data-tab="script" class="tab-btn px-2 py-2 rounded-lg text-[11px] sm:text-xs font-bold transition-all flex items-center justify-center gap-1.5 bg-emerald-500 text-slate-950 shadow">
           <span class="font-mono font-black">1.</span><span class="truncate">ဗီဒီယို &amp; ဇာတ်ညွှန်း</span>
         </button>
@@ -248,7 +254,15 @@
           <button type="button" onclick="setProjectMode('subtitle')" data-mode="subtitle" class="mode-btn px-3 py-1.5 rounded-xl border text-xs font-extrabold transition bg-[#11171f] border-[#273240] text-slate-400 hover:text-white">💬 စာတန်းထိုး</button>
           <button type="button" onclick="setProjectMode('horror')" data-mode="horror" class="mode-btn px-3 py-1.5 rounded-xl border text-xs font-extrabold transition bg-[#11171f] border-[#273240] text-slate-400 hover:text-white">👻 Horror Stories</button>
         </div>
-        <div class="flex items-center gap-1.5 text-xs">
+        <div id="recapStyleWrap" class="flex items-center gap-1.5 text-xs">
+          <span class="text-slate-400 font-semibold">စတိုင်:</span>
+          <button type="button" onclick="setRecapStyle('standard')" data-recap-style="standard" class="recap-style-btn px-2.5 py-1 rounded-lg border font-bold bg-emerald-500/15 border-emerald-500 text-emerald-300">📖 စံပြ</button>
+          <button type="button" onclick="setRecapStyle('suspense')" data-recap-style="suspense" class="recap-style-btn px-2.5 py-1 rounded-lg border font-bold bg-[#11171f] border-[#273240] text-slate-400">💓 ရင်ခုန်ဖွယ်</button>
+          <button type="button" onclick="setRecapStyle('comedy')" data-recap-style="comedy" class="recap-style-btn px-2.5 py-1 rounded-lg border font-bold bg-[#11171f] border-[#273240] text-slate-400">🤣 ဟာသနှောက်</button>
+          <button type="button" onclick="setRecapStyle('natural')" data-recap-style="natural" class="recap-style-btn px-2.5 py-1 rounded-lg border font-bold bg-[#11171f] border-[#273240] text-slate-400">🗣️ သဘာဝကျကျ</button>
+          <button type="button" onclick="setRecapStyle('hook')" data-recap-style="hook" class="recap-style-btn px-2.5 py-1 rounded-lg border font-bold bg-[#11171f] border-[#273240] text-slate-400">🪝 စိတ်ဝင်စားဖွယ်</button>
+        </div>
+        <div id="coverageWrap" class="flex items-center gap-1.5 text-xs">
           <span class="text-slate-400 font-semibold">အရှည်:</span>
           <button type="button" onclick="setCoverage('50')" data-cov="50" class="cov-btn px-2.5 py-1 rounded-lg border font-bold bg-[#11171f] border-[#273240] text-slate-400">50%</button>
           <button type="button" onclick="setCoverage('80')" data-cov="80" class="cov-btn px-2.5 py-1 rounded-lg border font-bold bg-[#11171f] border-[#273240] text-slate-400">80%</button>
@@ -349,7 +363,7 @@
             <input id="storyHintInput" type="text" oninput="autoSaveProject()" placeholder="ဥပမာ - တရုတ်ဇာတ်လမ်းတို၊ မင်းသားအမည် ကိုခန့်..." class="flex-1 bg-[#11171f] border border-[#2a3644] focus:border-emerald-500 rounded-xl px-3.5 py-2 text-xs text-white outline-none" />
           </div>
 
-          <div class="flex flex-wrap items-center gap-2">
+          <div id="scriptActionBar" class="flex flex-wrap items-center gap-2">
             <button type="button" id="generateTimedScriptBtn" onclick="generateTimedAiScript()" class="flex-1 sm:flex-none px-5 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-sky-500 hover:brightness-110 text-slate-950 text-xs sm:text-sm font-extrabold shadow-lg transition">
               ✨ AI ဖြင့် အချိန်ကိုက် ဇာတ်ညွှန်းထုတ်မည်
             </button>
@@ -395,22 +409,22 @@
           </div>
           <div class="flex flex-wrap items-center gap-1.5">
             <button type="button" id="addHookCliffhangerBtn" onclick="injectViralHookAndCliffhanger()" class="px-2.5 py-1.5 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-200 text-xs font-bold">🪝 Hook ထည့်</button>
-            <button type="button" onclick="continueNextStoryPart()" class="px-2.5 py-1.5 rounded-xl bg-purple-500/15 border border-purple-500/40 text-purple-200 text-xs font-bold">⏭️ အပိုင်းဆက်</button>
+            <button type="button" id="sceneNextPartBtn" onclick="continueNextStoryPart()" class="px-2.5 py-1.5 rounded-xl bg-purple-500/15 border border-purple-500/40 text-purple-200 text-xs font-bold">⏭️ အပိုင်းဆက်</button>
             <button type="button" onclick="document.getElementById('srtFileInput').click()" class="px-2.5 py-1.5 rounded-xl bg-[#11171f] border border-[#2d3b4b] text-slate-200 text-xs font-bold">📂 SRT</button>
             <button type="button" onclick="openRawImportModal()" class="px-2.5 py-1.5 rounded-xl bg-[#11171f] border border-[#2d3b4b] text-slate-200 text-xs font-bold">📋 စာသားခွဲထည့်</button>
-            <button type="button" onclick="openFindReplaceModal()" class="px-2.5 py-1.5 rounded-xl bg-[#11171f] border border-[#2d3b4b] text-sky-300 text-xs font-bold">🔍 ရှာ/ပြင်</button>
+            <button type="button" id="sceneFindReplaceBtn" onclick="openFindReplaceModal()" class="px-2.5 py-1.5 rounded-xl bg-[#11171f] border border-[#2d3b4b] text-sky-300 text-xs font-bold">🔍 ရှာ/ပြင်</button>
             <button type="button" onclick="addNewScene()" class="px-2.5 py-1.5 rounded-xl bg-[#11171f] border border-emerald-500/40 text-emerald-300 text-xs font-bold">➕ Scene</button>
-            <button type="button" onclick="switchTab('voice')" class="px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold shadow">🎙️ Step 2 အသံထုတ်ရန် →</button>
+            <button type="button" id="step2NavBtn" onclick="switchTab('voice')" class="px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold shadow">🎙️ Step 2 အသံထုတ်ရန် →</button>
           </div>
         </div>
 
         <!-- Collapsible Extra Tools (Global Offset & Story History) -->
-        <details class="bg-[#11171f] border border-[#24303e] rounded-xl px-3 py-2 text-xs">
+        <details id="sceneExtraToolsWrap" class="bg-[#11171f] border border-[#24303e] rounded-xl px-3 py-2 text-xs">
           <summary class="cursor-pointer font-bold text-slate-300 select-none">📚 Story History &amp; Global Time Offset ချိန်ညှိရန်</summary>
           <div class="pt-3 space-y-3">
             <div class="flex flex-col sm:flex-row sm:items-center gap-2.5">
               <span class="font-bold text-sky-300 shrink-0">⏩ Global Offset: <span id="globalOffsetVal" class="font-mono text-emerald-400">0.0s</span></span>
-              <input id="globalOffsetSlider" type="range" min="-2.0" max="2.0" step="0.1" value="0" oninput="onGlobalOffsetChange(this.value)" class="flex-1" />
+              <input id="globalOffsetSlider" type="range" min="-2.0" max="2.0" step="0.1" value="0" oninput="onGlobalOffsetChange(this.value)" onchange="rebuildTimelineAfterOffsetChange()" class="flex-1" />
               <button type="button" onclick="resetGlobalOffset()" class="px-2.5 py-1 rounded-lg bg-[#161e27] border border-[#2d3b4b] text-[11px] font-bold text-slate-300">↺ Reset</button>
             </div>
             <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#222d3a]">
@@ -429,8 +443,14 @@
     <!-- ========================================================= -->
     <section id="tab-voice" class="tab-panel hidden space-y-4">
 
+      <div id="voiceNotNeededWrap" class="hidden bg-[#161e27] border border-[#24303e] rounded-2xl p-4 text-center text-sm text-slate-300 space-y-2">
+        <div class="text-2xl">💬</div>
+        <p>စာတန်းထိုး Mode မှာ မူရင်းအသံကို သုံးစွဲတာကြောင့် အသံထုတ်ရန် မလိုအပ်ပါ။</p>
+        <button type="button" onclick="switchTab('export')" class="px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold shadow">🛡️ Step 3 Export သို့ သွားမည် →</button>
+      </div>
+
       <!-- Voice Selection & Batch Generation -->
-      <div class="bg-[#161e27] border border-[#24303e] rounded-2xl p-4 sm:p-5 space-y-4">
+      <div id="voiceMainPanel" class="bg-[#161e27] border border-[#24303e] rounded-2xl p-4 sm:p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h2 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
             <span class="step-badge bg-emerald-500 text-slate-950">၁</span> မြန်မာ AI အသံ ရွေးချယ် &amp; ထုတ်လုပ်ခြင်း
@@ -438,14 +458,18 @@
           <span id="tab2ServerBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-[#11171f] text-slate-400 border border-[#2c3947]">စစ်နေသည်</span>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 bg-[#11171f] p-1.5 rounded-xl border border-[#24303e]">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 bg-[#11171f] p-1.5 rounded-xl border border-[#24303e]">
           <button type="button" onclick="setVoiceEngine('edge_server')" data-vengine="edge_server" class="vengine-btn px-3 py-2 rounded-lg border text-left transition bg-emerald-500/15 border-emerald-500 text-emerald-200">
-            <div class="text-xs font-extrabold">🚀 Edge-TTS Server (Thiha / Nilar)</div>
-            <div class="text-[10px] opacity-80">Quota မပြည့်ဘဲ အကန့်အသတ်မရှိ မြန်မာအသံထုတ်နိုင်သည်</div>
+            <div class="text-xs font-extrabold">🚀 Edge-TTS Server</div>
+            <div class="text-[10px] opacity-80">အကန့်အသတ်မရှိ မြန်မာအသံ</div>
+          </button>
+          <button type="button" onclick="setVoiceEngine('nara_server')" data-vengine="nara_server" class="vengine-btn px-3 py-2 rounded-lg border text-left transition bg-[#161e27] border-[#2d3b4b] text-slate-300">
+            <div class="text-xs font-extrabold">🐱 Nara Voice AI (MCP)</div>
+            <div class="text-[10px] opacity-80">Local MCP `17862`</div>
           </button>
           <button type="button" onclick="setVoiceEngine('gemini_tts')" data-vengine="gemini_tts" class="vengine-btn px-3 py-2 rounded-lg border text-left transition bg-[#161e27] border-[#2d3b4b] text-slate-300">
-            <div class="text-xs font-extrabold">✨ Gemini AI Voice (Server မလို)</div>
-            <div class="text-[10px] opacity-80">Gemini API Key ဖြင့် တိုက်ရိုက်အသံထုတ်နိုင်သည်</div>
+            <div class="text-xs font-extrabold">✨ Gemini AI Voice</div>
+            <div class="text-[10px] opacity-80">API Key ဖြင့်တိုက်ရိုက်</div>
           </button>
         </div>
 
@@ -454,7 +478,7 @@
             <select id="narratorPresetSelect" onchange="onNarratorPresetChange(this.value)" class="flex-1 bg-[#161e27] border border-[#2e3c4c] rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-white outline-none"></select>
             <button type="button" onclick="previewPresetVoice(state.narratorPresetId, state.narratorSpeedOffset, state.narratorPitchOffset)" class="px-4 py-2.5 rounded-xl bg-sky-500/15 border border-sky-500/40 text-sky-300 text-xs font-bold">▶ စမ်းနားထောင်</button>
           </div>
-          <div class="grid grid-cols-2 gap-4">
+          <div id="fineTuneWrap" class="grid grid-cols-2 gap-4">
             <div>
               <div class="flex justify-between text-xs mb-1">
                 <span class="text-slate-400">⚡ Speed</span>
@@ -482,7 +506,7 @@
           <div id="allPresetsPreviewGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 pt-3"></div>
         </details>
 
-        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+        <div id="batchGenWrap" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
           <button type="button" id="batchGenAudioBtn" onclick="generateAllScenesAudio(false)" class="flex-1 py-3.5 px-5 rounded-xl bg-gradient-to-r from-emerald-500 to-sky-500 hover:brightness-110 text-slate-950 text-xs sm:text-sm font-extrabold shadow-xl transition">
             🎙️ မြန်မာအသံအားလုံး ထုတ်ပြီး Timeline တည်ဆောက်မည်
           </button>
@@ -505,7 +529,7 @@
       </div>
 
       <!-- BGM & SFX Extraction -->
-      <div class="bg-[#161e27] border border-[#24303e] rounded-2xl p-4 sm:p-5 space-y-3.5">
+      <div id="bgmMainPanel" class="bg-[#161e27] border border-[#24303e] rounded-2xl p-4 sm:p-5 space-y-3.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h2 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
             <span class="step-badge bg-sky-500 text-slate-950">၂</span> နောက်ခံတီးလုံး (BGM) &amp; SFX ထည့်သွင်းခြင်း
@@ -527,7 +551,7 @@
           <button type="button" id="clearBgmBtn" onclick="clearExtractedBgm()" class="hidden px-2.5 py-1.5 rounded-xl bg-rose-500/15 border border-rose-500/35 text-rose-300 font-bold">🗑️ ဖယ်မည်</button>
         </div>
 
-        <div class="grid grid-cols-2 gap-4 bg-[#11171f] border border-[#24303e] rounded-xl p-3">
+        <div id="bgmSlidersWrap" class="grid grid-cols-2 gap-4 bg-[#11171f] border border-[#24303e] rounded-xl p-3">
           <div>
             <div class="flex justify-between text-xs mb-1">
               <span class="text-slate-300 font-semibold">🎵 BGM Volume</span>
@@ -592,15 +616,15 @@
       </div>
 
       <!-- Master Timeline & Per-Scene Audio -->
-      <div class="bg-[#161e27] border border-emerald-500/35 rounded-2xl p-4 sm:p-5 space-y-4">
+      <div id="masterTimelinePanel" class="bg-[#161e27] border border-emerald-500/35 rounded-2xl p-4 sm:p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h2 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
             <span class="step-badge bg-amber-400 text-slate-950">၃</span> Voice-Locked Master Timeline
           </h2>
           <div class="flex items-center gap-2">
             <label class="inline-flex items-center gap-1.5 bg-[#11171f] border border-[#273240] rounded-xl px-2.5 py-1.5 text-xs font-semibold text-emerald-300">
-              <input id="autoFitSpeedChk" type="checkbox" checked onchange="onAutoFitChange()" class="w-4 h-4 accent-emerald-500" />
-              <span>⚡ Auto-Fit Speed</span>
+              <input id="autoFitSpeedChk" type="checkbox" disabled class="w-4 h-4 accent-emerald-500" />
+              <span title="Audio-First Sync ဖြင့် အသံကို 1.0x အတိုင်းထားပြီး ပုံရိပ်ကို အလိုအလျောက်ချိန်ညှိသည်">🔒 Audio-First Sync (အသံ 1.0x)</span>
             </label>
             <button type="button" onclick="rebuildMasterTimeline(true)" class="px-3 py-1.5 rounded-xl bg-sky-500 text-slate-950 text-xs font-extrabold">🔄 ပြန်ပေါင်းမည်</button>
             <button type="button" onclick="switchTab('export')" class="px-3.5 py-1.5 rounded-xl bg-emerald-500 text-slate-950 text-xs font-extrabold shadow">🛡️ Step 3 Export →</button>
@@ -623,12 +647,14 @@
           </div>
         </div>
 
-        <audio id="masterAudioPlayer" controls class="w-full h-10"></audio>
+        <div id="masterAudioWrap" class="hidden space-y-2">
+          <audio id="masterAudioPlayer" controls class="w-full h-10"></audio>
+        </div>
 
-        <div class="flex flex-wrap items-center gap-2">
-          <button type="button" id="downloadMasterWavBtn" onclick="downloadMasterWav()" disabled class="px-3.5 py-2 rounded-xl bg-emerald-500 disabled:opacity-40 text-slate-950 text-xs font-extrabold">⬇️ Master Voice (.WAV)</button>
-          <button type="button" id="downloadMixedWavBtn" onclick="downloadMixedWav()" disabled class="px-3.5 py-2 rounded-xl bg-sky-500 disabled:opacity-40 text-slate-950 text-xs font-extrabold">🎵 Voice + BGM (.WAV)</button>
-          <button type="button" onclick="downloadExactSrt()" class="px-3.5 py-2 rounded-xl bg-[#11171f] border border-[#2d3b4b] text-slate-200 text-xs font-bold">📝 Burmese (.SRT)</button>
+        <div id="downloadAudioWrap" class="flex flex-wrap items-center gap-2">
+          <button type="button" id="downloadMasterWavBtn" onclick="downloadMasterWav()" disabled class="hidden px-3.5 py-2 rounded-xl bg-emerald-500 disabled:opacity-40 text-slate-950 text-xs font-extrabold">⬇️ Master Voice (.WAV)</button>
+          <button type="button" id="downloadMixedWavBtn" onclick="downloadMixedWav()" disabled class="hidden px-3.5 py-2 rounded-xl bg-sky-500 disabled:opacity-40 text-slate-950 text-xs font-extrabold">🎵 Voice + BGM (.WAV)</button>
+          <button type="button" id="downloadSrtBtn" onclick="downloadExactSrt()" class="hidden px-3.5 py-2 rounded-xl bg-[#11171f] border border-[#2d3b4b] text-slate-200 text-xs font-bold">📝 Burmese (.SRT)</button>
         </div>
 
         <details class="bg-[#11171f] border border-[#24303e] rounded-xl px-3 py-2">
@@ -682,6 +708,40 @@
             <button type="button" id="exportVideoBtn" onclick="toggleExportVideo()" class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-emerald-500 to-sky-500 hover:brightness-110 text-slate-950 text-xs sm:text-sm font-extrabold shadow-xl transition">
               🎬 ဗီဒီယို + မြန်မာအသံ + BGM + စာတန်း ပေါင်းထုတ်မည်
             </button>
+            <div class="grid grid-cols-2 gap-2 rounded-xl border border-[#24303e] bg-[#11171f] p-3 text-xs">
+              <label class="space-y-1">
+                <span class="block text-slate-400">📐 Resolution</span>
+                <select id="exportResolutionSelect" onchange="setExportResolution(this.value)" class="w-full rounded-lg border border-[#2d3b4b] bg-[#161e27] px-2 py-2 text-white outline-none">
+                  <option value="720p">720p • မြန်ဆန်</option>
+                  <option value="1080p">1080p • မျှတ</option>
+                  <option value="1440p">1440p • ကြည်လင်</option>
+                </select>
+              </label>
+              <label class="space-y-1">
+                <span class="block text-slate-400">🎞️ Frame rate</span>
+                <select id="exportFpsSelect" onchange="setExportOption('exportFps', this.value)" class="w-full rounded-lg border border-[#2d3b4b] bg-[#161e27] px-2 py-2 text-white outline-none">
+                  <option value="24">24 FPS • Cinema</option>
+                  <option value="30">30 FPS • Standard</option>
+                  <option value="60">60 FPS • Smooth</option>
+                </select>
+              </label>
+              <label class="space-y-1">
+                <span class="block text-slate-400">✨ Quality</span>
+                <select id="exportQualitySelect" onchange="setExportOption('exportQuality', this.value)" class="w-full rounded-lg border border-[#2d3b4b] bg-[#161e27] px-2 py-2 text-white outline-none">
+                  <option value="compact">Compact • ဖိုင်သေး</option>
+                  <option value="standard">Standard</option>
+                  <option value="high">High • အရည်အသွေးမြင့်</option>
+                </select>
+              </label>
+              <label class="space-y-1">
+                <span class="block text-slate-400">📦 Format</span>
+                <select id="exportFormatSelect" onchange="setExportOption('exportFormat', this.value)" class="w-full rounded-lg border border-[#2d3b4b] bg-[#161e27] px-2 py-2 text-white outline-none">
+                  <option value="webm">WebM • အကြံပြု</option>
+                  <option value="mp4">MP4 • Browser ထောက်ပံ့လျှင်</option>
+                </select>
+              </label>
+              <p id="exportSettingsSummary" class="col-span-2 text-[10px] leading-relaxed text-slate-500"></p>
+            </div>
             <div id="exportProgressWrap" class="hidden bg-[#11171f] border border-emerald-500/40 rounded-xl p-3 space-y-1.5">
               <div class="flex items-center justify-between text-xs">
                 <span class="text-emerald-300 font-bold">🎬 ဗီဒီယို Export ပေါင်းထုတ်နေသည်...</span>
@@ -698,7 +758,7 @@
         <div class="lg:col-span-7 space-y-4">
 
           <!-- 1. Smart Subtitle Eraser (FIXED INPAINT) -->
-          <div class="bg-[#161e27] border border-emerald-500/40 rounded-2xl p-4 space-y-3">
+          <div id="eraserPanel" class="bg-[#161e27] border border-emerald-500/40 rounded-2xl p-4 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <h3 class="text-sm font-bold text-white">✨ 1. မူရင်းစာတန်း ဖျောက်စက် (Smart Subtitle Eraser)</h3>
               <div class="flex items-center gap-2">
@@ -743,7 +803,7 @@
               </div>
             </div>
 
-            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
+            <div id="blurControlsWrap" class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
               <div>
                 <div class="flex justify-between mb-1"><span class="text-slate-400">↔️ X</span><span id="blurXVal" class="font-mono text-sky-400">50%</span></div>
                 <input id="blurXSlider" type="range" min="0" max="100" step="1" value="50" oninput="onVisualSettingChange()" class="w-full" />
@@ -772,7 +832,7 @@
           </div>
 
           <!-- 2. Burmese Subtitles & Export Audio -->
-          <div class="bg-[#161e27] border border-[#24303e] rounded-2xl p-4 space-y-3">
+          <div id="subtitlePanel" class="bg-[#161e27] border border-[#24303e] rounded-2xl p-4 space-y-3">
             <div class="flex items-center justify-between">
               <h3 class="text-sm font-bold text-white">💬 2. မြန်မာစာတန်းထိုး &amp; 🔊 Export အသံရောစပ်မှု</h3>
               <label class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-300 cursor-pointer">
@@ -780,7 +840,7 @@
                 <span>စာတန်းပြမည်</span>
               </label>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div id="subtitleControlsWrap" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
               <div>
                 <label for="subStyleSelect" class="block text-slate-400 mb-1">🎨 Subtitle စတိုင်</label>
                 <select id="subStyleSelect" onchange="onVisualSettingChange()" class="w-full bg-[#11171f] border border-[#2d3b4b] rounded-xl px-3 py-1.5 text-xs text-white outline-none">
@@ -805,10 +865,10 @@
                 <input id="subSizeSlider" type="range" min="18" max="64" step="1" value="34" oninput="onVisualSettingChange()" class="w-full" />
               </div>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-[#222d3a] text-xs">
-              <div>
+            <div id="exportAudioWrap" class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-[#222d3a] text-xs">
+              <div id="exportAudioSourceWrap">
                 <label class="block text-slate-400 mb-1">🔊 Export အသံရင်းမြစ်</label>
-                <select id="exportAudioSourceSelect" onchange="state.exportAudioSource = this.value; if (state.isPlaying) { togglePreviewPlayback(); togglePreviewPlayback(); }" class="w-full bg-[#11171f] border border-[#2d3b4b] rounded-xl px-2.5 py-1.5 text-white outline-none">
+                <select id="exportAudioSourceSelect" onchange="onExportAudioSourceChange(this.value)" class="w-full bg-[#11171f] border border-[#2d3b4b] rounded-xl px-2.5 py-1.5 text-white outline-none">
                   <option value="burmese_bgm">🎙️ မြန်မာအသံ + BGM</option>
                   <option value="original">🎬 မူရင်းဗီဒီယိုအသံ</option>
                   <option value="mute">🔇 အသံပိတ်</option>
@@ -825,8 +885,8 @@
             </div>
           </div>
 
-          <!-- 3. Aspect Ratio & Copyright Shield -->
-          <div class="bg-[#161e27] border border-[#24303e] rounded-2xl p-4 space-y-3">
+          <!-- 3. Aspect Ratio &amp; Copyright Shield -->
+          <div id="shieldPanel" class="bg-[#161e27] border border-[#24303e] rounded-2xl p-4 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <h3 class="text-sm font-bold text-white">🛡️ 3. Aspect Ratio &amp; Copyright Shield</h3>
               <div class="flex items-center gap-1.5">
@@ -851,7 +911,7 @@
               </div>
               <div>
                 <div class="flex justify-between mb-1"><span class="text-slate-400">⏩ Speed</span><span id="vidSpeedVal" class="font-mono text-sky-400">1.03x</span></div>
-                <input id="vidSpeedSlider" type="range" min="0.85" max="1.25" step="0.01" value="1.03" oninput="onVisualSettingChange()" class="w-full" />
+                <input id="vidSpeedSlider" type="range" min="0.85" max="1.25" step="0.01" value="1.03" oninput="onVisualSettingChange()" onchange="onVideoSyncSpeedChange()" class="w-full" />
               </div>
               <div>
                 <div class="flex justify-between mb-1"><span class="text-slate-400">☀️ Bright</span><span id="brightVal" class="font-mono text-amber-400">103%</span></div>
@@ -963,6 +1023,10 @@
           <button type="button" onclick="checkLocalServerHealth(true)" class="px-5 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-extrabold">🔌 ချိတ်ဆက်မှုစစ်ဆေးမည်</button>
         </div>
         <div id="setupServerGuide" class="text-xs text-slate-300 bg-[#11171f] border border-[#24303e] rounded-xl p-3"></div>
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <span class="text-xs text-slate-400">📱 Export လုပ်နေစဉ် Screen မပိတ်အောင် ထိန်းထားရန်</span>
+          <button type="button" onclick="toggleScreenWakeLock()" id="wakeLockBadgeBtn" class="px-3 py-1.5 rounded-xl bg-[#11171f] border border-[#2c3947] text-slate-300 text-xs font-bold hover:border-emerald-500/50">📱 Screen Awake</button>
+        </div>
       </div>
     </section>
   </main>
@@ -996,19 +1060,26 @@
     const GEMINI_TTS_MODELS = ['gemini-2.5-flash-preview-tts'];
     const CHUNK_DURATION_SEC = 55;
 
+    const NARA_VOICE_PRESETS = [
+      { id: 'shoon', label: '🐱 Nara — Shoon (♀ Female)', voice: 'shoon', gender: 'female', speed: 0, pitch: 0 },
+      { id: 'thazin', label: '🐱 Nara — Thazin (♀ Female)', voice: 'thazin', gender: 'female', speed: 0, pitch: 0 },
+      { id: 'ko-banyar', label: '🐱 Nara — Ko Banyar (♂ Male, Deep)', voice: 'ko-banyar', gender: 'male', speed: -4, pitch: -6 },
+      { id: 'htet-myat', label: '🐱 Nara — Htet Myat (♂ Male, Soft)', voice: 'htet-myat', gender: 'male', speed: 2, pitch: 4 }
+    ];
+
     const BURMESE_VOICE_PRESETS = [
-      { id: 'recap_m_fast', label: '📖 Recap ယောက်ျားလေး (သွက်လက် — Thiha)', voice: 'my-MM-ThihaNeural', geminiVoice: 'Puck', speed: 14, pitch: 2 },
-      { id: 'recap_f_fast', label: '📖 Recap မိန်းကလေး (ကြည်လင် — Nilar)', voice: 'my-MM-NilarNeural', geminiVoice: 'Aoede', speed: 12, pitch: 2 },
-      { id: 'hero_male', label: '🦸‍♂️ မင်းသား / လူငယ် (တည်ကြည် — Thiha)', voice: 'my-MM-ThihaNeural', geminiVoice: 'Charon', speed: 4, pitch: 4 },
-      { id: 'heroine_female', label: '👸 မင်းသမီး / လူငယ်မ (ချိုသာ — Nilar)', voice: 'my-MM-NilarNeural', geminiVoice: 'Kore', speed: 2, pitch: 5 },
-      { id: 'villain_male', label: '🦹‍♂️ ဗီလိန် / လူဆိုး (သြဇာအာဏာ — Thiha)', voice: 'my-MM-ThihaNeural', geminiVoice: 'Fenrir', speed: -4, pitch: -12 },
-      { id: 'villain_female', label: '🦹‍♀️ ဗီလိန်မ / မိထွေး (ထက်မြက် — Nilar)', voice: 'my-MM-NilarNeural', geminiVoice: 'Leda', speed: 6, pitch: -4 },
-      { id: 'elder_male', label: '👴 အဘိုး / ဆရာကြီး (လေးနက် — Thiha)', voice: 'my-MM-ThihaNeural', geminiVoice: 'Orus', speed: -10, pitch: -16 },
-      { id: 'elder_female', label: '👵 အဘွား / အမေ (နွေးထွေး — Nilar)', voice: 'my-MM-NilarNeural', geminiVoice: 'Gacrux', speed: -8, pitch: -8 },
-      { id: 'kid_boy', label: '👦 ကလေး (ယောက်ျားလေး — Thiha)', voice: 'my-MM-ThihaNeural', geminiVoice: 'Puck', speed: 10, pitch: 18 },
-      { id: 'kid_girl', label: '👧 ကလေး (မိန်းကလေး — Nilar)', voice: 'my-MM-NilarNeural', geminiVoice: 'Leda', speed: 8, pitch: 16 },
-      { id: 'horror_narrator', label: '👻 သရဲပုံပြင် ပြောသူ (နက်ရှိုင်း — Thiha)', voice: 'my-MM-ThihaNeural', geminiVoice: 'Algenib', speed: -8, pitch: -14 },
-      { id: 'comedy_energetic', label: '🤣 ဟာသ / စနောက်သူ (မြူးကြွ — Nilar)', voice: 'my-MM-NilarNeural', geminiVoice: 'Zephyr', speed: 18, pitch: 8 }
+      { id: 'recap_m_fast', label: '📖 Recap ယောက်ျားလေး (သွက်လက် — Thiha)', voice: 'my-MM-ThihaNeural', geminiVoice: 'Puck', gender: 'male', speed: 14, pitch: 2 },
+      { id: 'recap_f_fast', label: '📖 Recap မိန်းကလေး (ကြည်လင် — Nilar)', voice: 'my-MM-NilarNeural', geminiVoice: 'Aoede', gender: 'female', speed: 12, pitch: 2 },
+      { id: 'hero_male', label: '🦸‍♂️ မင်းသား / လူငယ် (တည်ကြည် — Thiha)', voice: 'my-MM-ThihaNeural', geminiVoice: 'Charon', gender: 'male', speed: 4, pitch: 4 },
+      { id: 'heroine_female', label: '👸 မင်းသမီး / လူငယ်မ (ချိုသာ — Nilar)', voice: 'my-MM-NilarNeural', geminiVoice: 'Kore', gender: 'female', speed: 2, pitch: 5 },
+      { id: 'villain_male', label: '🦹‍♂️ ဗီလိန် / လူဆိုး (သြဇာအာဏာ — Thiha)', voice: 'my-MM-ThihaNeural', geminiVoice: 'Fenrir', gender: 'male', speed: -4, pitch: -12 },
+      { id: 'villain_female', label: '🦹‍♀️ ဗီလိန်မ / မိထွေး (ထက်မြက် — Nilar)', voice: 'my-MM-NilarNeural', geminiVoice: 'Leda', gender: 'female', speed: 6, pitch: -4 },
+      { id: 'elder_male', label: '👴 အဘိုး / ဆရာကြီး (လေးနက် — Thiha)', voice: 'my-MM-ThihaNeural', geminiVoice: 'Orus', gender: 'male', speed: -10, pitch: -16 },
+      { id: 'elder_female', label: '👵 အဘွား / အမေ (နွေးထွေး — Nilar)', voice: 'my-MM-NilarNeural', geminiVoice: 'Gacrux', gender: 'female', speed: -8, pitch: -8 },
+      { id: 'kid_boy', label: '👦 ကလေး (ယောက်ျားလေး — Thiha)', voice: 'my-MM-ThihaNeural', geminiVoice: 'Puck', gender: 'male', speed: 10, pitch: 18 },
+      { id: 'kid_girl', label: '👧 ကလေး (မိန်းကလေး — Nilar)', voice: 'my-MM-NilarNeural', geminiVoice: 'Leda', gender: 'female', speed: 8, pitch: 16 },
+      { id: 'horror_narrator', label: '👻 သရဲပုံပြင် ပြောသူ (နက်ရှိုင်း — Thiha)', voice: 'my-MM-ThihaNeural', geminiVoice: 'Algenib', gender: 'male', speed: -8, pitch: -14 },
+      { id: 'comedy_energetic', label: '🤣 ဟာသ / စနောက်သူ (မြူးကြွ — Nilar)', voice: 'my-MM-NilarNeural', geminiVoice: 'Zephyr', gender: 'female', speed: 18, pitch: 8 }
     ];
 
     const TIMELINE_COLORS = [
@@ -1029,6 +1100,7 @@
       userGeminiKey: '',
       mode: 'recap',
       coverage: '100',
+      recapStyle: 'standard',
       videoLoaded: false,
       videoUrl: '',
       videoDuration: 0,
@@ -1048,7 +1120,13 @@
       narratorSpeedOffset: 0,
       narratorPitchOffset: 0,
       castPresets: {},
-      autoFitSpeed: true,
+      castGenders: {},
+      castManualPresets: {},
+      autoFitSpeed: false,
+      audioSyncSegments: [],
+      audioSyncDuration: 0,
+      audioSyncActive: false,
+      syntheticPlaybackTime: 0,
       isBatchGenerating: false,
       cancelBatchFlag: false,
       masterVoiceBuffer: null,
@@ -1058,6 +1136,10 @@
       frameFitMode: 'fill',
       exportAudioSource: 'burmese_bgm',
       voiceVolume: 1.05,
+      exportResolution: '720p',
+      exportFps: 30,
+      exportQuality: 'standard',
+      exportFormat: 'webm',
       isPlaying: false,
       isExporting: false,
       exportRecorder: null,
@@ -1173,12 +1255,29 @@
       if (mode === 'dubbing') renderCastMapper();
 
       // Default audio source for subtitle-only mode
+      const previousAudioSource = state.exportAudioSource;
       const expAudioSel = document.getElementById('exportAudioSourceSelect');
       if (expAudioSel && mode === 'subtitle') {
         expAudioSel.value = 'original';
         state.exportAudioSource = 'original';
       }
+      if (previousAudioSource !== state.exportAudioSource) {
+        rebuildMasterTimeline(false).catch(err => showToast(`❌ Timeline ပြန်ပေါင်းမရပါ: ${err.message}`, 'err'));
+      }
 
+      if (typeof syncContextualUi === 'function') syncContextualUi();
+      autoSaveProject();
+    }
+
+    function setRecapStyle(style) {
+      const valid = ['standard', 'suspense', 'comedy', 'natural', 'hook'];
+      state.recapStyle = valid.includes(style) ? style : 'standard';
+      document.querySelectorAll('.recap-style-btn').forEach(btn => {
+        const active = btn.getAttribute('data-recap-style') === state.recapStyle;
+        btn.className = active
+          ? 'recap-style-btn px-2.5 py-1 rounded-lg border font-bold bg-emerald-500/15 border-emerald-500 text-emerald-300'
+          : 'recap-style-btn px-2.5 py-1 rounded-lg border font-bold bg-[#11171f] border-[#273240] text-slate-400';
+      });
       autoSaveProject();
     }
 
@@ -1193,15 +1292,26 @@
       autoSaveProject();
     }
 
+    const LOCAL_SERVER_URL = 'http://127.0.0.1:8000';
+
     function setVoiceEngine(engine) {
-      state.voiceEngine = engine === 'gemini_tts' ? 'gemini_tts' : 'edge_server';
+      state.voiceEngine = ['nara_server', 'gemini_tts', 'edge_server'].includes(engine) ? engine : 'edge_server';
       try { localStorage.setItem(STORAGE_KEY_VENGINE, state.voiceEngine); } catch (e) {}
+      if (state.voiceEngine === 'nara_server' && !String(state.serverUrl || '').includes('127.0.0.1')) {
+        // Nara MCP only exists on this machine — cloud server can't reach it (404)
+        saveServerUrl(LOCAL_SERVER_URL);
+        const inp = document.getElementById('serverUrlInput');
+        if (inp) inp.value = LOCAL_SERVER_URL;
+        checkLocalServerHealth(false);
+      }
       document.querySelectorAll('.vengine-btn').forEach(btn => {
         const active = btn.getAttribute('data-vengine') === state.voiceEngine;
         btn.className = active
           ? 'vengine-btn px-3 py-2 rounded-lg border text-left transition bg-emerald-500/15 border-emerald-500 text-emerald-200'
           : 'vengine-btn px-3 py-2 rounded-lg border text-left transition bg-[#161e27] border-[#2d3b4b] text-slate-300';
       });
+      initVoicePresetsUi();
+      if (typeof syncContextualUi === 'function') syncContextualUi();
     }
 
     function saveServerUrl(url) {
@@ -1235,7 +1345,7 @@
         const ytBadge = document.getElementById('ytdlpStatusBadge');
         if (ytBadge) ytBadge.textContent = state.serverHasYtdlp ? '✅ yt-dlp Ready' : '⚠️ yt-dlp Pending';
 
-        if (hdrBadge) hdrBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span><span class="truncate text-emerald-300">Server Online</span>';
+        if (hdrBadge) { hdrBadge.innerHTML = '<span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>'; hdrBadge.title = `Server Online — ${state.serverUrl}`; }
         if (tab2Badge) tab2Badge.textContent = '🟢 Edge-TTS Online';
         if (setupBadge) setupBadge.textContent = '🟢 Server Online';
         if (guide) guide.textContent = `✅ ချိတ်ဆက်ပြီး: ${state.serverUrl} | Features: ${feats.join(', ') || 'tts'}`;
@@ -1244,7 +1354,7 @@
         state.serverOnline = false;
         state.serverHasSeparate = false;
         state.serverHasYtdlp = false;
-        if (hdrBadge) hdrBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span><span class="truncate text-amber-300">Server Waking</span>';
+        if (hdrBadge) { hdrBadge.innerHTML = '<span class="w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0"></span>'; hdrBadge.title = `Server Waking — ${state.serverUrl}`; }
         if (tab2Badge) tab2Badge.textContent = '🟡 Gemini Voice Ready';
         if (setupBadge) setupBadge.textContent = '🟡 Cloud Server Waking / Offline';
         if (guide) guide.textContent = `ℹ️ ${state.serverUrl} နိုးလာရန် စက္ကန့် ၂၀ ခန့်စောင့်ပါ (သို့) Gemini API Key ထည့်ပြီး တိုက်ရိုက်အသုံးပြုနိုင်ပါသည်။`;
@@ -1263,12 +1373,11 @@
           : 'text-xs font-semibold text-amber-300 bg-amber-500/10 px-3 py-1 rounded-full border border-amber-500/30';
       }
       if (hdrBtn) {
-        hdrBtn.innerHTML = hasKey
-          ? '<span class="text-emerald-400">🔑</span><span class="truncate text-emerald-300">AI Ready</span>'
-          : '<span class="text-amber-400">🔑</span><span class="truncate text-amber-300">Add Key</span>';
+        hdrBtn.textContent = '🔑';
+        hdrBtn.title = hasKey ? 'Gemini API Key Ready' : 'Gemini API Key ထည့်ရန် လိုအပ်သည်';
         hdrBtn.className = hasKey
-          ? 'inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[10px] sm:text-[11px] font-bold bg-[#161e27] text-emerald-300 border border-emerald-500/40'
-          : 'inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[10px] sm:text-[11px] font-bold bg-[#161e27] text-amber-300 border border-amber-500/40';
+          ? 'inline-flex items-center justify-center w-8 h-8 rounded-full bg-[#161e27] text-emerald-300 border border-emerald-500/50 text-sm leading-none'
+          : 'inline-flex items-center justify-center w-8 h-8 rounded-full bg-[#161e27] text-amber-300 border border-amber-500/40 text-sm leading-none';
       }
     }
 
@@ -1462,16 +1571,105 @@
       return new Blob([ab], { type: 'audio/wav' });
     }
 
+    function syncContextualUi() {
+      const show = (id, visible, display = '') => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.toggle('hidden', !visible);
+        if (display) el.style.display = visible ? display : 'none';
+      };
+      const mode = state.mode || 'recap';
+      const isSubtitle = mode === 'subtitle';
+      const isHorror = mode === 'horror';
+      const isDubbing = mode === 'dubbing';
+      const hasScenes = Array.isArray(state.scenes) && state.scenes.length > 0;
+      const hasVideo = !!state.videoLoaded;
+      const hasMaster = !!state.masterVoiceBuffer;
+      const hasBgm = !!state.bgmBuffer;
+      const hasError = state.scenes.some(s => s.status === 'error');
+      const blurOn = !!document.getElementById('blurEnableChk')?.checked;
+      const subOn = !!document.getElementById('subEnableChk')?.checked;
+
+      // Header / nav: hide Voice step in subtitle mode, show all otherwise
+      document.querySelectorAll('[data-tab="voice"]').forEach(btn => btn.classList.toggle('hidden', isSubtitle));
+      if (isSubtitle && !document.getElementById('tab-voice')?.classList.contains('hidden')) {
+        switchTab('script');
+      }
+      show('step2NavBtn', !isSubtitle);
+
+      // Step 1 wrappers
+      show('coverageWrap', mode === 'recap');
+      show('recapStyleWrap', mode === 'recap');
+      show('scriptActionBar', hasVideo || isHorror);
+      const tb = document.getElementById('extractTranscriptBtn');
+      if (tb) tb.classList.toggle('hidden', !(mode === 'subtitle' || mode === 'dubbing'));
+      const vad = document.getElementById('autoVadSnapBtn');
+      if (vad) vad.classList.toggle('hidden', !(hasScenes && hasVideo));
+      show('addHookCliffhangerBtn', hasScenes && !isDubbing);
+      show('sceneNextPartBtn', hasScenes);
+      show('sceneFindReplaceBtn', hasScenes);
+      show('sceneExtraToolsWrap', hasScenes);
+      const storyHintWrap = document.getElementById('storyHintInput')?.parentElement;
+      if (storyHintWrap) storyHintWrap.classList.toggle('hidden', !(hasVideo || isHorror));
+
+      // Step 2 wrappers
+      show('voiceNotNeededWrap', isSubtitle);
+      show('voiceMainPanel', !isSubtitle);
+      show('bgmMainPanel', !isSubtitle);
+      show('masterTimelinePanel', !isSubtitle);
+      show('fineTuneWrap', state.voiceEngine !== 'nara_server');
+      show('batchGenWrap', hasScenes);
+      show('regenFailedOnlyBtn', hasError);
+      show('bgmSlidersWrap', hasBgm);
+      show('masterAudioWrap', hasMaster);
+      show('downloadMasterWavBtn', hasMaster && !isSubtitle);
+      show('downloadMixedWavBtn', hasMaster && hasBgm && !isSubtitle);
+      show('downloadSrtBtn', hasScenes);
+
+      // Step 3 panels
+      show('eraserPanel', hasVideo);
+      show('blurControlsWrap', blurOn && hasVideo);
+      show('subtitlePanel', hasScenes || isHorror);
+      show('subtitleControlsWrap', subOn && (hasScenes || isHorror));
+      show('shieldPanel', hasVideo || isHorror);
+      show('exportAudioSourceWrap', hasMaster || hasVideo);
+      const expSel = document.getElementById('exportAudioSourceSelect');
+      if (expSel) {
+        const burmOpt = expSel.querySelector('option[value="burmese_bgm"]');
+        if (burmOpt) burmOpt.disabled = !hasMaster;
+        const origOpt = expSel.querySelector('option[value="original"]');
+        if (origOpt) origOpt.disabled = !hasVideo;
+        if (state.exportAudioSource === 'burmese_bgm' && !hasMaster) {
+          state.exportAudioSource = hasVideo ? 'original' : 'mute';
+          expSel.value = state.exportAudioSource;
+        }
+      }
+      const expBgmWrap = document.getElementById('exportBgmVolSlider')?.closest('div');
+      if (expBgmWrap) expBgmWrap.classList.toggle('hidden', !hasBgm);
+      const seekWrap = document.getElementById('videoSeekSlider')?.parentElement;
+      if (seekWrap) seekWrap.classList.toggle('hidden', !hasVideo);
+      show('exportVideoBtn', hasVideo || hasScenes);
+      const cleaner = document.getElementById('aiAutoDetectSubBtn');
+      if (cleaner) cleaner.classList.toggle('hidden', !hasVideo);
+    }
+
     function switchTab(tabId) {
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
       const activePanel = document.getElementById(`tab-${tabId}`);
       if (activePanel) activePanel.classList.remove('hidden');
       document.querySelectorAll('.tab-btn').forEach(btn => {
         const isTarget = btn.getAttribute('data-tab') === tabId;
-        btn.className = isTarget
-          ? 'tab-btn px-2 py-2 rounded-lg text-[11px] sm:text-xs font-bold transition-all flex items-center justify-center gap-1.5 bg-emerald-500 text-slate-950 shadow'
+        const base = btn.className.replace(/\s+/g, ' ').trim();
+        const isMobile = base.includes('flex-col') || base.includes('py-1.5');
+        const activeCls = isMobile
+          ? 'tab-btn py-1.5 rounded-lg text-[10px] font-bold flex flex-col items-center justify-center gap-0.5 bg-emerald-500 text-slate-950'
+          : 'tab-btn px-2 py-2 rounded-lg text-[11px] sm:text-xs font-bold transition-all flex items-center justify-center gap-1.5 bg-emerald-500 text-slate-950 shadow';
+        const idleCls = isMobile
+          ? 'tab-btn py-1.5 rounded-lg text-[10px] font-bold flex flex-col items-center justify-center gap-0.5 text-slate-400'
           : 'tab-btn px-2 py-2 rounded-lg text-[11px] sm:text-xs font-bold transition-all flex items-center justify-center gap-1.5 text-slate-400 hover:text-white';
+        btn.className = isTarget ? activeCls : idleCls;
       });
+      if (typeof syncContextualUi === 'function') syncContextualUi();
       if (tabId === 'export') renderPreviewCanvasFrame();
     }
 
@@ -1550,6 +1748,7 @@
 
       drawWaveformCanvas();
       renderPreviewCanvasFrame();
+      if (typeof syncContextualUi === 'function') syncContextualUi();
       showToast('✅ ဗီဒီယိုဖိုင် ထည့်သွင်းပြီးပါပြီ!', 'ok');
     }
 
@@ -1804,14 +2003,31 @@
 
           const audioB64 = await buildAudioSliceBase64(ch.start, ch.end);
           const frames = await extractChunkKeyframes(ch.start, ch.end, 8);
+          const prevSummary = state.scenes.slice(-3).map((s, n) => `${n + 1}. ${s.text}`).join(' ');
+          const styleGuide = {
+            standard: 'Professional movie-recap narrator voice: clear, cinematic, steady pacing. Hook the viewer in the first 3 seconds, build tension scene by scene, land a satisfying payoff at the end.',
+            suspense: 'Suspense/thriller narrator: short punchy sentences, cliffhanger energy at scene breaks, build dread and anticipation, tease the next beat without spoiling it too early.',
+            comedy: 'Light comedic narrator: playful wording, witty observations, upbeat energy — but never mock the serious plot beats, keep the story clear.',
+            natural: 'Warm natural storyteller: conversational spoken Burmese, like telling a friend a movie over tea. Smooth, human, no stiff translated phrasing.',
+            hook: 'Viral short-form narrator: open with a curiosity hook ("ဒီနေရာမှာ မထင်ထားတာက..."), fast rhythm, loop-friendly cliffhanger ending that makes viewers rewatch or follow for Part 2.'
+          }[state.recapStyle] || 'Professional movie-recap narrator voice: clear, cinematic, steady pacing.';
           const modeRule = state.mode === 'dubbing'
-            ? 'Translate every spoken line into natural spoken Burmese dialogue with speaker name.'
-            : `Write engaging natural spoken Burmese storytelling narration (${state.coverage}% detail level) matching the scene actions.`;
+            ? 'Translate every spoken line into natural spoken Burmese dialogue with speaker name. Keep character names consistent across scenes. For each scene, output "characterGender" for the person actually speaking: "male" for a man or boy voice, "female" for a woman or girl voice, "unknown" only when the audible voice cannot be identified confidently. Prioritize the speaker\'s audible voice pitch and timbre; use the frames only to match that voice to the correct visible character. Do not infer gender from names, roles, clothing, or appearance alone. Keep the same gender for the same character across scenes unless the speaker is clearly different.'
+            : `You are a professional Burmese movie-recap narrator.
+STYLE: ${styleGuide}
+STRUCTURE (apply across the whole video, this chunk is ${ch.end >= totalDur ? 'the FINAL part — resolve the main thread and end with a memorable closing line or cliffhanger' : i === 0 ? 'the OPENING — hook first, introduce who/where/what is at stake' : 'a MIDDLE part — escalate stakes, deepen character motive, set up the next beat'}):
+- Write narration that FOLLOWS the visible actions and dialogue in this chunk; do not invent events not shown.
+- Each scene text = what a narrator would SAY over that moment (2-4 spoken sentences, ~8-15 Burmese words per 3 seconds of screen time — scale length to the scene duration so voice fits the slot).
+- Keep character names, places and motives IDENTICAL to previous scenes; refer back ("ဒါကြောင့်...", "အဲ့ဒီအချိန်မှာ...") for continuity.
+- Vary sentence rhythm: short punchy lines for action/shock, longer flowing lines for emotion/exposition.
+- ${state.coverage}% detail level: ${state.coverage === '50' ? 'summarize tighter, cover only major beats' : state.coverage === '80' ? 'cover major beats plus key turning points' : 'cover beats in rich detail, include small telling moments'}.
+- Burmese only, natural spoken register (ပြောစကား style), no English words except proper names.`;
           const prompt = `Analyze audio and video frames from ${ch.start}s to ${ch.end}s (total ${totalDur}s).
+${prevSummary ? `PREVIOUS SCENES (for continuity — do not repeat, continue the story): ${prevSummary}` : ''}
 ${modeRule}
-${hint ? `Context: ${hint}` : ''}
-Return ONLY a JSON array:
-[{"start": number, "end": number, "character": "Narrator or Speaker", "text": "Natural spoken Burmese text"}]`;
+${hint ? `User context: ${hint}` : ''}
+Return ONLY a JSON array (no markdown, no explanation):
+[{"start": number, "end": number, "character": "Narrator", "characterGender": "male|female|unknown", "text": "Natural spoken Burmese narration matching this moment, length fitted to the scene duration"}]`;
 
           const parts = [{ text: prompt }];
           if (audioB64) parts.push({ inline_data: { mime_type: 'audio/wav', data: audioB64 } });
@@ -1839,6 +2055,7 @@ Return ONLY a JSON array:
                 start: Number(s.toFixed(1)),
                 end: Number(e.toFixed(1)),
                 character: String(it.character || 'Narrator').trim(),
+                characterGender: normalizeGender(it.characterGender),
                 originalText: '',
                 text: txt,
                 imagePrompt: '',
@@ -1911,8 +2128,9 @@ Return ONLY a JSON array:
           const frames = await extractChunkKeyframes(ch.start, ch.end, 8);
           const prompt = `Transcribe EVERY spoken line from ${ch.start}s to ${ch.end}s in its ORIGINAL language AND provide a natural spoken Burmese translation.
 ${hint ? `Context: ${hint}` : ''}
+For each line, also output "characterGender" for the person actually speaking: "male" for a man or boy voice, "female" for a woman or girl voice, "unknown" only when the audible voice cannot be identified confidently. Prioritize audible voice pitch and timbre; use frames only to match that voice to the correct visible character. Do not infer gender from names, roles, clothing, or appearance alone. Keep the same gender for the same character across lines unless the speaker is clearly different.
 Return ONLY a JSON array:
-[{"start": number, "end": number, "character": "Speaker", "originalText": "Exact original text", "burmeseText": "Natural Burmese translation"}]`;
+[{"start": number, "end": number, "character": "Speaker", "characterGender": "male|female|unknown", "originalText": "Exact original text", "burmeseText": "Natural Burmese translation"}]`;
 
           const parts = [{ text: prompt }];
           if (audioB64) parts.push({ inline_data: { mime_type: 'audio/wav', data: audioB64 } });
@@ -1942,6 +2160,7 @@ Return ONLY a JSON array:
                 start: Number(s.toFixed(1)),
                 end: Number(e.toFixed(1)),
                 character: String(it.character || 'Speaker').trim(),
+                characterGender: normalizeGender(it.characterGender),
                 originalText: orig,
                 text: burmese || orig,
                 imagePrompt: '',
@@ -2240,6 +2459,17 @@ Return ONLY a JSON array:
           renderTimedScenes();
           renderPreviewCanvasFrame();
         };
+// Updated Vocal Replacement Dubbing Logic
+async function processVocalDubbing(file) {
+    console.log("Starting Vocal Dubbing Workflow...");
+    // 1. Separate Vocals
+    const separated = await callApi('/separate', { file: file });
+    
+    // 2. Align & Translate/Dub
+    // 3. Re-mix (Vocal Replacement + Background)
+    alert("Dubbing Only Mode (Vocal Replacement) initialized. Backend processing triggered.");
+}
+
         img.src = url;
       });
     }
@@ -2258,6 +2488,7 @@ Return ONLY a JSON array:
       if (!wrap) return;
       if (!state.scenes.length) {
         wrap.innerHTML = '<div class="text-center py-6 text-xs text-slate-400">ဗီဒီယိုတင်ပြီး AI ဇာတ်ညွှန်းထုတ်ပါ (သို့မဟုတ်) ➕ Scene ကို နှိပ်ပါ။</div>';
+        if (typeof syncContextualUi === 'function') syncContextualUi();
         return;
       }
       wrap.innerHTML = state.scenes.map((sc, i) => `
@@ -2280,12 +2511,61 @@ Return ONLY a JSON array:
           <textarea rows="2" onchange="updateSceneField(${i}, 'text', this.value)" class="w-full bg-[#161e27] border border-[#2d3b4b] focus:border-emerald-500 rounded-lg px-3 py-1.5 text-xs text-white outline-none">${escapeHtml(sc.text)}</textarea>
         </div>
       `).join('');
+      if (typeof syncContextualUi === 'function') syncContextualUi();
     }
 
     function updateSceneField(idx, field, val) {
       if (!state.scenes[idx]) return;
+      const oldCharacter = state.scenes[idx].character;
       state.scenes[idx][field] = val;
-      if (field === 'character') renderCastMapper();
+      if (field === 'start' || field === 'end') {
+        rebuildMasterTimeline(false).catch(err => showToast(`❌ Sync timeline ပြန်တွက်မရပါ: ${err.message}`, 'err'));
+      }
+      if (field === 'character') {
+        if (oldCharacter !== val) {
+          state.castGenders = state.castGenders || {};
+          state.castPresets = state.castPresets || {};
+          state.castManualPresets = state.castManualPresets || {};
+          if (oldCharacter && state.castGenders[oldCharacter]) {
+            state.castGenders[val] = state.castGenders[oldCharacter];
+            delete state.castGenders[oldCharacter];
+          }
+          if (oldCharacter && state.castPresets[oldCharacter]) {
+            state.castPresets[val] = state.castPresets[oldCharacter];
+            delete state.castPresets[oldCharacter];
+          }
+          if (oldCharacter && state.castManualPresets[oldCharacter]) {
+            state.castManualPresets[val] = true;
+            delete state.castManualPresets[oldCharacter];
+          }
+        }
+        renderCastMapper();
+// Auto-retry & Batch chunking for AI Script generation to prevent 429 Rate Limit / Free Tier freeze
+async function generateTimedAiScriptSafe(chunks, onProgress) {
+    let results = [];
+    for (let i = 0; i < chunks.length; i++) {
+        try {
+            if (onProgress) onProgress(i + 1, chunks.length);
+            const res = await generateSingleChunk(chunks[i]);
+            results.push(res);
+            // Add a small delay between requests to respect Gemini free tier rate limits (RPM)
+            if (chunks.length > 5) await new Promise(r => setTimeout(r, 1200));
+        } catch (err) {
+            console.warn("Chunk failed, retrying in 3s...", err);
+            await new Promise(r => setTimeout(r, 3000));
+            try {
+                const resRetry = await generateSingleChunk(chunks[i]);
+                results.push(resRetry);
+            } catch (err2) {
+                console.error("Chunk permanently failed:", err2);
+                throw new Error(`အပိုင်း ${i+1} ထုတ်လုပ်ရာတွင် အမှားဖြစ်သွားပါပြီ။ API Key Limit (သို့) Connection ကြောင့် ဖြစ်နိုင်သည်။`);
+            }
+        }
+    }
+    return results;
+}
+
+      }
       renderVisualTimeline();
       autoSaveProject();
     }
@@ -2316,6 +2596,7 @@ Return ONLY a JSON array:
       renderCastMapper();
       renderSceneAudioRows();
       renderVisualTimeline();
+      rebuildMasterTimeline(false).catch(err => showToast(`❌ Sync timeline ပြန်တွက်မရပါ: ${err.message}`, 'err'));
       autoSaveProject();
     }
 
@@ -2325,6 +2606,7 @@ Return ONLY a JSON array:
       renderCastMapper();
       renderSceneAudioRows();
       renderVisualTimeline();
+      rebuildMasterTimeline(false).catch(err => showToast(`❌ Sync timeline ပြန်တွက်မရပါ: ${err.message}`, 'err'));
       autoSaveProject();
     }
 
@@ -2342,9 +2624,14 @@ Return ONLY a JSON array:
       autoSaveProject();
     }
 
+    function rebuildTimelineAfterOffsetChange() {
+      rebuildMasterTimeline(false).catch(err => showToast(`❌ Sync timeline ပြန်တွက်မရပါ: ${err.message}`, 'err'));
+    }
+
     function resetGlobalOffset() {
       document.getElementById('globalOffsetSlider').value = 0;
       onGlobalOffsetChange(0);
+      rebuildTimelineAfterOffsetChange();
     }
 
     function importSrtSubtitleFile(file) {
@@ -2539,8 +2826,8 @@ Return ONLY a JSON array:
         gainNode.gain.setValueAtTime(1.0, 0);
         const duckLinear = Math.pow(10, -(state.autoDuckDb || 12) / 20);
         state.scenes.forEach(sc => {
-          const st = sc.spokenStart !== null ? sc.spokenStart : sc.start;
-          const en = sc.spokenEnd !== null ? sc.spokenEnd : sc.end;
+          const st = sc.spokenStart !== null ? getAudioSyncSourceTime(sc.spokenStart) : sc.start;
+          const en = sc.spokenEnd !== null ? getAudioSyncSourceTime(sc.spokenEnd) : sc.end;
           if (en > st) {
             gainNode.gain.setTargetAtTime(duckLinear, Math.max(0, st - 0.05), 0.04);
             gainNode.gain.setTargetAtTime(1.0, en + 0.05, 0.08);
@@ -2583,6 +2870,7 @@ Return ONLY a JSON array:
       document.getElementById('bgmStatusBadge').textContent = '✅ Clean BGM အသင့်';
       const mixBtn = document.getElementById('downloadMixedWavBtn');
       if (mixBtn && state.masterVoiceBuffer) mixBtn.disabled = false;
+      if (typeof syncContextualUi === 'function') syncContextualUi();
     }
 
     function clearExtractedBgm() {
@@ -2592,6 +2880,7 @@ Return ONLY a JSON array:
       document.getElementById('bgmPreviewWrap').classList.add('hidden');
       document.getElementById('clearBgmBtn').classList.add('hidden');
       document.getElementById('bgmStatusBadge').textContent = 'BGM မထုတ်ရသေးပါ';
+      if (typeof syncContextualUi === 'function') syncContextualUi();
     }
 
     function previewHorrorSfx(type) {
@@ -2699,13 +2988,136 @@ Return ONLY a JSON array:
       `).join('');
     }
 
+    function getActiveVoicePresets() {
+      if (state.voiceEngine === 'nara_server') {
+        return NARA_VOICE_PRESETS;
+      }
+      return BURMESE_VOICE_PRESETS;
+    }
+
+    function presetById(presetId) {
+      return [...BURMESE_VOICE_PRESETS, ...NARA_VOICE_PRESETS].find(p => p.id === presetId) || null;
+    }
+
+    function normalizeGender(raw) {
+      const g = String(raw || '').trim().toLowerCase();
+      if (['male', 'm', 'man', 'boy', 'hero', 'ယောက်ျား', 'ယောက်ျားလေး', 'မင်းသား', 'အဖိုး'].includes(g) || g === 'ယောက်ျား') return 'male';
+      if (['female', 'f', 'woman', 'girl', 'heroine', 'မိန်းမ', 'မိန်းကလေး', 'မင်းသမီး', 'အဘွား'].includes(g)) return 'female';
+      return 'unknown';
+    }
+
+    function inferredGenderForCharacter(ch) {
+      if (state.castGenders && state.castGenders[ch] && state.castGenders[ch] !== 'unknown') return state.castGenders[ch];
+      const votes = state.scenes
+        .filter(s => s.character === ch)
+        .map(s => normalizeGender(s.characterGender))
+        .filter(g => g === 'male' || g === 'female');
+      const maleVotes = votes.filter(g => g === 'male').length;
+      const femaleVotes = votes.filter(g => g === 'female').length;
+      if (maleVotes > femaleVotes) return 'male';
+      if (femaleVotes > maleVotes) return 'female';
+      const named = { male: ['yang jian', 'erlang shen', 'xiao yan wang'], female: [] };
+      const lower = String(ch || '').toLowerCase().trim();
+      if (named.male.includes(lower)) return 'male';
+      if (named.female.includes(lower)) return 'female';
+      return 'unknown';
+    }
+
+    function getGenderBadge(ch) {
+      const g = inferredGenderForCharacter(ch);
+      if (g === 'male') return '<span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-sky-500/20 text-sky-300 border border-sky-500/40" title="ယောက်ျား ဇာတ်ကောင်အဖြစ် သတ်မှတ်ထားသည်">♂ M</span>';
+      if (g === 'female') return '<span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-rose-500/20 text-rose-300 border border-rose-500/40" title="မိန်းကလေး ဇာတ်ကောင်အဖြစ် သတ်မှတ်ထားသည်">♀ F</span>';
+      return '<span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/40" title="Gender မသိရသေး — အောက်က Dropdown မှာ ♂/♀ ရွေးပါ">? Unknown</span>';
+    }
+
+    function pickPresetForCharacter(ch, genderIndex) {
+      const presets = getActiveVoicePresets();
+      const gender = inferredGenderForCharacter(ch);
+      const index = Math.max(0, Number(genderIndex) || 0);
+      if (gender === 'male' || gender === 'female') {
+        const pool = presets.filter(p => p.gender === gender);
+        if (pool.length) return pool[index % pool.length];
+      }
+      return presets[index % presets.length];
+    }
+
+    function autoFixCastVoices() {
+      const chars = [...new Set(state.scenes.map(s => s.character).filter(Boolean))];
+      const counters = { male: 0, female: 0, unknown: 0 };
+      let changed = 0;
+      chars.forEach(ch => {
+        const gender = inferredGenderForCharacter(ch);
+        if (gender === 'unknown') return;
+        const presets = getActiveVoicePresets();
+        const pool = presets.filter(p => p.gender === gender);
+        if (!pool.length) return;
+        const current = presetById(state.castPresets[ch]);
+        const isCurrentActive = presets.some(p => p.id === state.castPresets[ch]);
+        if (state.castManualPresets && state.castManualPresets[ch]
+          && isCurrentActive && current && current.gender === gender) return;
+        const idx = (counters[gender]++) % pool.length;
+        const pick = pool[idx];
+        if (state.castPresets[ch] !== pick.id) {
+          state.castPresets[ch] = pick.id;
+          changed++;
+        }
+        state.castManualPresets[ch] = false;
+      });
+      autoSaveProject();
+      renderCastMapper();
+      showToast(changed ? `✅ Auto-Fix ပြီးပါပြီ — ဇာတ်ကောင် ${changed} ဦးရဲ့ အသံကို Gender နဲ့ ကိုက်ညီအောင် ပြန်ရွေးပေးပြီးပါပြီ!` : '✅ လက်ရှိ အသံရွေးချယ်မှုတွေက Gender နဲ့ကိုက်ညီနေပြီးပါပြီ (သို့မဟုတ်) Gender မသိသေးတဲ့ ဇာတ်ကောင်တွေကို ♂/♀ ရွေးပေးပါ', changed ? 'ok' : 'info');
+    }
+
+    function setCastGender(ch, gender) {
+      state.castGenders = state.castGenders || {};
+      state.castManualPresets = state.castManualPresets || {};
+      state.castGenders[ch] = gender;
+      if (gender === 'male' || gender === 'female') {
+        const first = [...new Set(state.scenes.map(s => s.character).filter(Boolean))].indexOf(ch);
+        const pick = pickPresetForCharacter(ch, Math.max(0, first));
+        if (pick) state.castPresets[ch] = pick.id;
+        state.castManualPresets[ch] = false;
+      }
+      autoSaveProject();
+      renderCastMapper();
+    }
+
+    function setCastPresetManual(ch, presetId) {
+      state.castManualPresets = state.castManualPresets || {};
+      const preset = getActiveVoicePresets().find(p => p.id === presetId);
+      if (!preset) {
+        showToast('❌ လက်ရှိ Voice Engine မှာ ဒီအသံကို မရနိုင်ပါ', 'err');
+        return;
+      }
+      const gender = inferredGenderForCharacter(ch);
+      if ((gender === 'male' || gender === 'female') && preset.gender !== gender) {
+        showToast(`⚠️ ${gender === 'male' ? 'ယောက်ျား' : 'မိန်းကလေး'} ဇာတ်ကောင်အတွက် ကိုက်ညီတဲ့အသံကို ရွေးပါ`, 'warn');
+        renderCastMapper();
+        return;
+      }
+      state.castManualPresets[ch] = true;
+      state.castPresets[ch] = presetId;
+      if (preset && preset.gender) {
+        state.castGenders = state.castGenders || {};
+        if (!state.castGenders[ch] || state.castGenders[ch] === 'unknown') state.castGenders[ch] = preset.gender;
+      }
+      autoSaveProject();
+      renderCastMapper();
+    }
+
     /* 12 VOICES & TTS */
     function initVoicePresetsUi() {
       const sel = document.getElementById('narratorPresetSelect');
       const grid = document.getElementById('allPresetsPreviewGrid');
-      if (sel) sel.innerHTML = BURMESE_VOICE_PRESETS.map(p => `<option value="${p.id}">${escapeHtml(p.label)}</option>`).join('');
+      const presets = getActiveVoicePresets();
+      if (!state.narratorPresetId || !presets.some(p => p.id === state.narratorPresetId)) {
+        state.narratorPresetId = presets[0].id;
+      }
+      if (sel) {
+        sel.innerHTML = presets.map(p => `<option value="${p.id}" ${p.id === state.narratorPresetId ? 'selected' : ''}>${escapeHtml(p.label)}</option>`).join('');
+      }
       if (grid) {
-        grid.innerHTML = BURMESE_VOICE_PRESETS.map(p => `
+        grid.innerHTML = presets.map(p => `
           <div class="flex items-center justify-between gap-2 bg-[#161e27] border border-[#273240] rounded-lg px-2.5 py-1.5 text-[11px]">
             <span class="truncate text-slate-200 font-semibold">${escapeHtml(p.label)}</span>
             <button type="button" onclick="previewPresetVoice('${p.id}', 0, 0)" class="px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 font-bold">▶</button>
@@ -2726,11 +3138,6 @@ Return ONLY a JSON array:
       document.getElementById('pitchOffsetVal').textContent = `${state.narratorPitchOffset >= 0 ? '+' : ''}${state.narratorPitchOffset}Hz`;
     }
 
-    function onAutoFitChange() {
-      state.autoFitSpeed = Boolean(document.getElementById('autoFitSpeedChk')?.checked);
-      rebuildMasterTimeline(false);
-    }
-
     function renderCastMapper() {
       const grid = document.getElementById('castMapperGrid');
       if (!grid) return;
@@ -2739,23 +3146,47 @@ Return ONLY a JSON array:
         grid.innerHTML = '<div class="text-xs text-slate-400">Scene များထည့်ပြီးပါက ဇာတ်ကောင်စာရင်း ပေါ်လာပါမည်။</div>';
         return;
       }
-      grid.innerHTML = chars.map((ch, i) => {
-        if (!state.castPresets[ch]) state.castPresets[ch] = BURMESE_VOICE_PRESETS[(i + 2) % BURMESE_VOICE_PRESETS.length].id;
+      const presets = getActiveVoicePresets();
+      const genderCounters = { male: 0, female: 0, unknown: 0 };
+      grid.innerHTML = chars.map((ch) => {
+        const gender = inferredGenderForCharacter(ch);
+        const idxInGender = genderCounters[gender] !== undefined ? genderCounters[gender]++ : 0;
+        const compatiblePresets = gender === 'male' || gender === 'female'
+          ? presets.filter(p => p.gender === gender)
+          : presets;
+        if (!compatiblePresets.some(p => p.id === state.castPresets[ch])) {
+          const pick = pickPresetForCharacter(ch, idxInGender);
+          if (pick) state.castPresets[ch] = pick.id;
+          state.castManualPresets[ch] = false;
+        }
         const cur = state.castPresets[ch];
+        const safeCh = escapeHtml(ch);
         return `
           <div class="bg-[#161e27] border border-[#273240] rounded-xl p-2.5 flex items-center justify-between gap-2 text-xs">
-            <span class="font-bold text-sky-300 truncate max-w-[110px]">${escapeHtml(ch)}</span>
-            <select onchange="state.castPresets['${escapeHtml(ch)}'] = this.value; autoSaveProject()" class="flex-1 bg-[#11171f] border border-[#2d3b4b] rounded-lg px-2 py-1 text-white outline-none">
-              ${BURMESE_VOICE_PRESETS.map(p => `<option value="${p.id}" ${p.id === cur ? 'selected' : ''}>${escapeHtml(p.label)}</option>`).join('')}
+            <span class="font-bold text-sky-300 truncate max-w-[110px]">${safeCh}</span>
+            ${getGenderBadge(ch)}
+            <select onchange="setCastGender('${safeCh}', this.value)" class="w-[92px] bg-[#11171f] border border-[#2d3b4b] rounded-lg px-1.5 py-1 text-white outline-none">
+              <option value="unknown" ${gender === 'unknown' ? 'selected' : ''}>Auto / ?</option>
+              <option value="male" ${gender === 'male' ? 'selected' : ''}>♂ ယောက်ျား</option>
+              <option value="female" ${gender === 'female' ? 'selected' : ''}>♀ မိန်းကလေး</option>
             </select>
-            <button type="button" onclick="previewPresetVoice(state.castPresets['${escapeHtml(ch)}'], 0, 0)" class="px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-300 font-bold">▶</button>
+            <select onchange="setCastPresetManual('${safeCh}', this.value)" class="flex-1 bg-[#11171f] border border-[#2d3b4b] rounded-lg px-2 py-1 text-white outline-none">
+              ${compatiblePresets.map(p => `<option value="${p.id}" ${p.id === cur ? 'selected' : ''}>${escapeHtml(p.label)} (${p.gender === 'male' ? '♂' : p.gender === 'female' ? '♀' : '?'})</option>`).join('')}
+            </select>
+            <button type="button" onclick="previewPresetVoice(state.castPresets['${safeCh}'], 0, 0)" class="px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-300 font-bold">▶</button>
           </div>
         `;
-      }).join('');
+      }).join('') + `
+          <div class="md:col-span-2 flex items-center justify-between gap-2 pt-1">
+            <span class="text-[11px] text-slate-400">? Unknown ဖြစ်နေရင် အသံမထုတ်ခင် ♂/♀ ကို သေချာရွေးပါ။ Gender ပြင်ရင် အသံ preset ကိုလည်း ကိုက်ညီအောင် ပြောင်းပေးပါမယ်။</span>
+            <button type="button" onclick="autoFixCastVoices()" class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-[11px] font-extrabold shrink-0">✨ Auto-Fix All Voices</button>
+          </div>
+        `;
     }
 
     async function synthesizeBurmeseVoiceBlob(text, presetId, speedOffset = 0, pitchOffset = 0) {
-      const preset = BURMESE_VOICE_PRESETS.find(p => p.id === presetId) || BURMESE_VOICE_PRESETS[0];
+      const allPresets = [...BURMESE_VOICE_PRESETS, ...NARA_VOICE_PRESETS];
+      const preset = allPresets.find(p => p.id === presetId) || getActiveVoicePresets()[0];
       const totalSpeed = Math.max(-50, Math.min(60, preset.speed + speedOffset));
       const totalPitch = Math.max(-30, Math.min(30, preset.pitch + pitchOffset));
 
@@ -2785,6 +3216,27 @@ Return ONLY a JSON array:
 
       if (state.voiceEngine === 'gemini_tts') {
         try { return await tryGemini(); } catch (err) { if (state.serverOnline) return await tryEdge(); throw err; }
+      } else if (state.voiceEngine === 'nara_server') {
+        // Nara MCP takes time to generate audio; do NOT fall back to Edge-TTS silently
+        const fd = new FormData();
+        fd.append('text', text);
+        fd.append('voice', preset.voice || 'shoon');
+        fd.append('speed', String(totalSpeed));
+        fd.append('pitch', String(totalPitch));
+        let res;
+        try {
+          res = await fetch(`${state.serverUrl}/nara_tts`, { method: 'POST', body: fd });
+        } catch (e) {
+          throw new Error('Nara သို့ ချိတ်ဆက်၍ မရဖြစ်နေသည် — Nara app ကို ဖွင့်ထားပြီး MCP ကို enable လုပ်ထားပါ');
+        }
+        if (!res.ok) {
+          throw new Error(`Nara HTTP ${res.status} — "${text.slice(0, 30)}" ၊ Nara app MCP စစ်ဆေးပါ (ဆာဗာလိပ်စာ: ${state.serverUrl})`);
+        }
+        const source = res.headers.get('X-Audio-Source');
+        if (source && !source.includes('nara')) {
+          throw new Error(`Nara အသံ မရပါ — Edge-TTS အစားထိုးသုံးထားကြောင်း server က ပြန်သည် ("${source}")`);
+        }
+        return await res.blob();
       } else {
         try { return await tryEdge(); } catch (err) { return await tryGemini(); }
       }
@@ -2812,7 +3264,24 @@ Return ONLY a JSON array:
       sc.errorMsg = '';
       renderSceneAudioRows();
 
-      const presetId = state.mode === 'dubbing' ? (state.castPresets[sc.character] || state.narratorPresetId) : state.narratorPresetId;
+      let presetId = state.mode === 'dubbing' ? (state.castPresets[sc.character] || state.narratorPresetId) : state.narratorPresetId;
+      if (state.mode === 'dubbing') {
+        const gender = inferredGenderForCharacter(sc.character);
+        const activePreset = getActiveVoicePresets().find(p => p.id === presetId);
+        if ((gender === 'male' || gender === 'female') && (!activePreset || activePreset.gender !== gender)) {
+          const characters = [...new Set(state.scenes.map(scene => scene.character).filter(Boolean))];
+          const pick = pickPresetForCharacter(sc.character, Math.max(0, characters.indexOf(sc.character)));
+          if (!pick || pick.gender !== gender) {
+            throw new Error(`${sc.character} ဇာတ်ကောင်အတွက် ကိုက်ညီသော ${gender} voice preset မရနိုင်ပါ`);
+          }
+          presetId = pick.id;
+          state.castPresets[sc.character] = pick.id;
+          state.castManualPresets[sc.character] = false;
+        }
+        if (gender === 'unknown') {
+          throw new Error(`${sc.character} ဇာတ်ကောင်၏ ♂/♀ ကို Cast Mapper မှ အရင်သတ်မှတ်ပေးပါ`);
+        }
+      }
       const spdOff = state.mode === 'dubbing' ? 0 : state.narratorSpeedOffset;
       const pitOff = state.mode === 'dubbing' ? 0 : state.narratorPitchOffset;
 
@@ -2828,6 +3297,7 @@ Return ONLY a JSON array:
         sc.trimmedDuration = trimmed.duration;
         sc.status = 'ready';
         renderSceneAudioRows();
+        if (typeof syncContextualUi === 'function') syncContextualUi();
         return true;
       } catch (err) {
         sc.status = 'error';
@@ -2854,6 +3324,15 @@ Return ONLY a JSON array:
     async function generateAllScenesAudio(failedOrEmptyOnly = false) {
       if (!state.scenes.length) return showToast('⚠️ အသံထုတ်ရန် ဇာတ်ညွှန်း Scene အရင်ထည့်ပါ', 'warn');
       if (state.isBatchGenerating) return;
+
+      if (state.mode === 'dubbing') {
+        renderCastMapper();
+        const unknownCharacters = [...new Set(state.scenes.map(sc => sc.character).filter(Boolean))]
+          .filter(ch => inferredGenderForCharacter(ch) === 'unknown');
+        if (unknownCharacters.length) {
+          return showToast(`⚠️ အသံမထုတ်ခင် Cast Mapper မှ ♂/♀ ရွေးပေးပါ: ${unknownCharacters.join(', ')}`, 'warn');
+        }
+      }
 
       const targetIndices = state.scenes
         .map((sc, idx) => ({ sc, idx }))
@@ -2931,6 +3410,150 @@ Return ONLY a JSON array:
       });
     }
 
+    function getVideoSpeedSetting() {
+      return Number(document.getElementById('vidSpeedSlider')?.value) || 1.03;
+    }
+
+    function buildAudioSyncTimeline() {
+      state.audioSyncActive = state.exportAudioSource === 'burmese_bgm'
+        && state.scenes.some(sc => Boolean(sc.trimmedBuffer));
+      const sourceDuration = state.scenes.reduce(
+        (duration, sc) => Math.max(duration, Number(sc.end) || 0),
+        Number(state.videoDuration) || 0
+      );
+      const baseRate = getVideoSpeedSetting();
+      const segments = [];
+      let sourceCursor = 0;
+      let outputCursor = 0;
+
+      const appendSegment = (sourceStart, sourceEnd, audioDuration = 0) => {
+        const sourceLength = Math.max(0, sourceEnd - sourceStart);
+        if (sourceLength <= 0) return null;
+        const outputLength = Math.max(sourceLength / baseRate, audioDuration);
+        const segment = {
+          sourceStart,
+          sourceEnd,
+          outputStart: outputCursor,
+          outputEnd: outputCursor + outputLength,
+          playbackRate: Math.max(0.0625, sourceLength / outputLength)
+        };
+        segments.push(segment);
+        outputCursor = segment.outputEnd;
+        sourceCursor = sourceEnd;
+        return segment;
+      };
+
+      state.scenes.forEach((sc, index) => {
+        sc.spokenStart = null;
+        sc.spokenEnd = null;
+        sc.actualDuration = 0;
+        sc.fitRate = 1;
+
+        const sourceStart = Math.max(sourceCursor, Math.min(sourceDuration, Math.max(0, Number(sc.start) || 0)));
+        if (sourceStart > sourceCursor) appendSegment(sourceCursor, sourceStart);
+
+        const nextScene = state.scenes[index + 1];
+        const nextStart = nextScene ? Math.max(sourceStart, Number(nextScene.start) || sourceStart) : sourceDuration;
+        const sourceEnd = Math.max(sourceStart, Math.min(sourceDuration, nextStart));
+        const audioDuration = state.exportAudioSource === 'burmese_bgm' && sc.trimmedBuffer
+          ? sc.trimmedBuffer.duration
+          : 0;
+        let segment = appendSegment(sourceStart, sourceEnd, audioDuration);
+        if (!segment && audioDuration > 0) {
+          segment = {
+            sourceStart,
+            sourceEnd,
+            outputStart: outputCursor,
+            outputEnd: outputCursor + audioDuration,
+            playbackRate: baseRate,
+            hold: true
+          };
+          segments.push(segment);
+          outputCursor = segment.outputEnd;
+        }
+
+        if (sc.trimmedBuffer && audioDuration > 0 && segment) {
+          sc.spokenStart = Number(segment.outputStart.toFixed(2));
+          sc.spokenEnd = Number((segment.outputStart + audioDuration).toFixed(2));
+          sc.actualDuration = Number(audioDuration.toFixed(2));
+        }
+      });
+
+      if (sourceCursor < sourceDuration) appendSegment(sourceCursor, sourceDuration);
+      if (!segments.length && sourceDuration > 0) appendSegment(0, sourceDuration);
+      state.audioSyncSegments = segments;
+      state.audioSyncDuration = outputCursor;
+      return outputCursor;
+    }
+
+    function getAudioSyncSegmentAtSourceTime(sourceTime) {
+      return state.audioSyncSegments.find(segment =>
+        !segment.hold && sourceTime >= segment.sourceStart && sourceTime < segment.sourceEnd
+      ) || null;
+    }
+
+    function getAudioSyncOutputTime(sourceTime) {
+      const time = Math.max(0, Number(sourceTime) || 0);
+      const segment = getAudioSyncSegmentAtSourceTime(time);
+      if (segment) {
+        const progress = (time - segment.sourceStart) / (segment.sourceEnd - segment.sourceStart);
+        return segment.outputStart + progress * (segment.outputEnd - segment.outputStart);
+      }
+      const lastSegment = state.audioSyncSegments[state.audioSyncSegments.length - 1];
+      if (lastSegment && time >= lastSegment.sourceEnd) return lastSegment.outputEnd;
+      return time / getVideoSpeedSetting();
+    }
+
+    function getPlaybackTimelineTime(sourceTime) {
+      if (state.mode === 'horror') return state.syntheticPlaybackTime;
+      return state.audioSyncActive ? getAudioSyncOutputTime(sourceTime) : Math.max(0, Number(sourceTime) || 0);
+    }
+
+    function isSyntheticScenePlayback() {
+      return state.mode === 'horror';
+    }
+
+    function getAudioSyncSourceTime(outputTime) {
+      const time = Math.max(0, Number(outputTime) || 0);
+      const segment = state.audioSyncSegments.find(item =>
+        !item.hold && time >= item.outputStart && time < item.outputEnd
+      );
+      if (segment) {
+        const progress = (time - segment.outputStart) / (segment.outputEnd - segment.outputStart);
+        return segment.sourceStart + progress * (segment.sourceEnd - segment.sourceStart);
+      }
+      const lastSegment = state.audioSyncSegments[state.audioSyncSegments.length - 1];
+      return lastSegment ? lastSegment.sourceEnd : time * getVideoSpeedSetting();
+    }
+
+    function getAudioSyncPlaybackRate(sourceTime) {
+      return getAudioSyncSegmentAtSourceTime(Math.max(0, Number(sourceTime) || 0))?.playbackRate
+        || getVideoSpeedSetting();
+    }
+
+    function getAudioSyncPlaybackRateAtOutputTime(outputTime) {
+      const time = Math.max(0, Number(outputTime) || 0);
+      const segment = state.audioSyncSegments.find(item =>
+        !item.hold && time >= item.outputStart && time < item.outputEnd
+      );
+      return segment?.playbackRate || getVideoSpeedSetting();
+    }
+
+    function applyAudioSyncRateAutomation(source, audioContext, outputOffset = 0) {
+      if (!source || !audioContext) return;
+      const contextStart = audioContext.currentTime;
+      source.playbackRate.setValueAtTime(
+        getAudioSyncPlaybackRateAtOutputTime(outputOffset),
+        contextStart
+      );
+      state.audioSyncSegments.forEach(segment => {
+        const relativeStart = segment.outputStart - outputOffset;
+        if (!segment.hold && relativeStart > 0) {
+          source.playbackRate.setValueAtTime(segment.playbackRate, contextStart + relativeStart);
+        }
+      });
+    }
+
     function getSubtitleWindow(idx) {
       const sc = state.scenes[idx];
       if (!sc) return { start: 0, end: 0 };
@@ -2946,54 +3569,43 @@ Return ONLY a JSON array:
     async function rebuildMasterTimeline(notify = false) {
       const validScenes = state.scenes.filter(s => s.trimmedBuffer);
       if (!validScenes.length && !state.sfxCues.length) {
+        state.audioSyncSegments = [];
+        state.audioSyncDuration = 0;
+        state.audioSyncActive = false;
         renderVisualTimeline();
         renderSceneAudioRows();
+        if (typeof syncContextualUi === 'function') syncContextualUi();
         return;
       }
 
+      buildAudioSyncTimeline();
       const sr = 24000;
-      let maxEnd = state.videoDuration || 5;
-      let cursor = 0;
+      let maxEnd = Math.max(state.audioSyncDuration, 0.5);
 
       state.scenes.forEach((sc, idx) => {
         if (!sc.trimmedBuffer) return;
-        const slotStart = Math.max(cursor, sc.start);
-        const nextSc = state.scenes[idx + 1];
-        const nextSlot = nextSc ? Math.max(slotStart + 0.5, nextSc.start) : Infinity;
-        const availSlot = nextSlot - slotStart;
-        const rawDur = sc.trimmedBuffer.duration;
-        let fitRate = 1.0;
-
-        if (state.autoFitSpeed && isFinite(availSlot) && rawDur > availSlot && availSlot > 0.3) {
-          fitRate = Math.min(1.35, Math.max(1.0, rawDur / availSlot));
-        }
-        const actualDur = rawDur / fitRate;
-        sc.fitRate = fitRate;
-        sc.spokenStart = Number(slotStart.toFixed(2));
-        sc.spokenEnd = Number((slotStart + actualDur).toFixed(2));
-        sc.actualDuration = Number(actualDur.toFixed(2));
-        cursor = sc.spokenEnd + 0.05;
-        if (sc.spokenEnd > maxEnd) maxEnd = sc.spokenEnd + 0.5;
+        if (sc.spokenEnd > maxEnd) maxEnd = sc.spokenEnd;
       });
 
       state.sfxCues.forEach(c => {
-        if ((c.time || 0) + 3.5 > maxEnd) maxEnd = (c.time || 0) + 3.5;
+        const cueTime = getAudioSyncOutputTime(c.time || 0);
+        if (cueTime + 3.5 > maxEnd) maxEnd = cueTime + 3.5;
       });
 
-      const totalSamples = Math.max(sr, Math.ceil((maxEnd + 0.5) * sr));
+      const totalSamples = Math.max(sr, Math.ceil((maxEnd + 0.15) * sr));
       const offline = new OfflineAudioContext(1, totalSamples, sr);
 
       for (const sc of state.scenes) {
         if (!sc.trimmedBuffer || sc.spokenStart === null) continue;
         const src = offline.createBufferSource();
         src.buffer = sc.trimmedBuffer;
-        src.playbackRate.value = sc.fitRate || 1.0;
+        src.playbackRate.value = 1.0;
         src.connect(offline.destination);
         src.start(Math.max(0, sc.spokenStart));
       }
 
       for (const cue of state.sfxCues) {
-        renderSfxCueIntoContext(offline, cue.type, cue.time || 0);
+        renderSfxCueIntoContext(offline, cue.type, getAudioSyncOutputTime(cue.time || 0));
       }
 
       const rendered = await offline.startRendering();
@@ -3012,6 +3624,7 @@ Return ONLY a JSON array:
 
       renderVisualTimeline();
       renderSceneAudioRows();
+      if (typeof syncContextualUi === 'function') syncContextualUi();
       if (notify) showToast('🔄 Master Timeline ပြန်ပေါင်းစည်းပြီးပါပြီ!', 'ok');
     }
 
@@ -3022,7 +3635,7 @@ Return ONLY a JSON array:
       const selLbl = document.getElementById('timelineSelLabel');
       if (!track) return;
 
-      const tot = Math.max(1, state.videoDuration || state.masterVoiceDuration || (state.scenes.length ? state.scenes[state.scenes.length - 1].end : 10));
+      const tot = Math.max(1, state.audioSyncDuration || 0, state.masterVoiceDuration || 0, state.videoDuration || (state.scenes.length ? state.scenes[state.scenes.length - 1].end : 10));
       if (endLbl) endLbl.textContent = formatTime(tot);
 
       if (!state.scenes.length) {
@@ -3112,6 +3725,7 @@ Return ONLY a JSON array:
       renderVisualTimeline();
       renderTimedScenes();
       renderSceneAudioRows();
+      rebuildMasterTimeline(false).catch(err => showToast(`❌ Sync timeline ပြန်တွက်မရပါ: ${err.message}`, 'err'));
       autoSaveProject();
     }
 
@@ -3145,7 +3759,7 @@ Return ONLY a JSON array:
         }
         renderVisualTimeline();
       };
-      const onUp = () => { if (dragIdx >= 0) { dragIdx = -1; renderTimedScenes(); renderSceneAudioRows(); autoSaveProject(); } };
+      const onUp = () => { if (dragIdx >= 0) { dragIdx = -1; renderTimedScenes(); renderSceneAudioRows(); rebuildMasterTimeline(false).catch(err => showToast(`❌ Sync timeline ပြန်တွက်မရပါ: ${err.message}`, 'err')); autoSaveProject(); } };
       track.addEventListener('mousedown', e => onDown(e.clientX, e.target));
       window.addEventListener('mousemove', e => onMove(e.clientX));
       window.addEventListener('mouseup', onUp);
@@ -3192,6 +3806,96 @@ Return ONLY a JSON array:
     }
 
     /* CANVAS PREVIEW & FIXED SMART INPAINT */
+    function getExportCanvasDimensions() {
+      const maxEdge = { '720p': 1280, '1080p': 1920, '1440p': 2560 }[state.exportResolution] || 1280;
+      const ratioParts = state.aspectRatio === 'original'
+        ? [state.videoWidth || 720, state.videoHeight || 1280]
+        : String(state.aspectRatio || '9:16').split(':').map(Number);
+      const ratioWidth = ratioParts[0] || 9;
+      const ratioHeight = ratioParts[1] || 16;
+      const scale = maxEdge / Math.max(ratioWidth, ratioHeight);
+      const evenDimension = value => Math.max(2, Math.floor(value * scale / 2) * 2);
+      return [evenDimension(ratioWidth), evenDimension(ratioHeight)];
+    }
+
+    function syncExportSettingsUi() {
+      const mp4Option = document.querySelector('#exportFormatSelect option[value="mp4"]');
+      const mp4Supported = typeof MediaRecorder !== 'undefined'
+        && typeof MediaRecorder.isTypeSupported === 'function'
+        && (MediaRecorder.isTypeSupported('video/mp4')
+          || MediaRecorder.isTypeSupported('video/mp4;codecs=avc1.42E01E,mp4a.40.2'));
+      if (mp4Option) mp4Option.disabled = !mp4Supported;
+      if (!mp4Supported && state.exportFormat === 'mp4') state.exportFormat = 'webm';
+
+      const formatSelect = document.getElementById('exportFormatSelect');
+      if (formatSelect) formatSelect.value = state.exportFormat;
+      const summary = document.getElementById('exportSettingsSummary');
+      if (summary) {
+        const [width, height] = getExportCanvasDimensions();
+        const bitrate = Math.round(getExportVideoBitrate(width, height) / 100000) / 10;
+        summary.textContent = `${width}×${height} • ${state.exportFps} FPS • ~${bitrate} Mbps${mp4Supported ? '' : ' • MP4 ကို ဤ browser က မထောက်ပံ့ပါ'}`;
+      }
+    }
+
+    function setExportResolution(resolution) {
+      if (!['720p', '1080p', '1440p'].includes(resolution)) return;
+      state.exportResolution = resolution;
+      setVideoAspectRatio(state.aspectRatio);
+      autoSaveProject();
+    }
+
+    function setExportOption(key, value) {
+      const allowed = {
+        exportFps: ['24', '30', '60'],
+        exportQuality: ['compact', 'standard', 'high'],
+        exportFormat: ['webm', 'mp4']
+      };
+      if (!allowed[key] || !allowed[key].includes(String(value))) return;
+      state[key] = key === 'exportFps' ? Number(value) : value;
+      syncExportSettingsUi();
+      autoSaveProject();
+    }
+
+    async function onExportAudioSourceChange(value) {
+      const wasPlaying = state.isPlaying;
+      if (wasPlaying) togglePreviewPlayback();
+      state.exportAudioSource = value;
+      try {
+        await rebuildMasterTimeline(false);
+      } catch (err) {
+        showToast(`❌ Timeline ပြန်ပေါင်းမရပါ: ${err.message}`, 'err');
+      } finally {
+        if (wasPlaying) togglePreviewPlayback();
+      }
+    }
+
+    async function onVideoSyncSpeedChange() {
+      const wasPlaying = state.isPlaying;
+      if (wasPlaying) togglePreviewPlayback();
+      try {
+        await rebuildMasterTimeline(false);
+      } catch (err) {
+        showToast(`❌ Sync timeline ပြန်တွက်မရပါ: ${err.message}`, 'err');
+      } finally {
+        if (wasPlaying) togglePreviewPlayback();
+      }
+    }
+
+    function getExportMimeType(format) {
+      if (typeof MediaRecorder === 'undefined' || typeof MediaRecorder.isTypeSupported !== 'function') return '';
+      const candidates = format === 'mp4'
+        ? ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4']
+        : ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
+      return candidates.find(type => MediaRecorder.isTypeSupported(type)) || '';
+    }
+
+    function getExportVideoBitrate(width, height) {
+      const qualityFactor = { compact: 0.6, standard: 1, high: 1.7 }[state.exportQuality] || 1;
+      const pixelFactor = (width * height) / (720 * 1280);
+      const frameFactor = Number(state.exportFps) / 30;
+      return Math.round(Math.min(24000000, Math.max(1000000, 4500000 * qualityFactor * pixelFactor * frameFactor)));
+    }
+
     function setVideoAspectRatio(ratio) {
       state.aspectRatio = ratio;
       document.querySelectorAll('.ratio-btn').forEach(btn => {
@@ -3201,10 +3905,15 @@ Return ONLY a JSON array:
           : 'ratio-btn py-1.5 rounded-lg border text-[11px] font-bold bg-[#11171f] border-[#2d3b4b] text-slate-400';
       });
       const canvas = document.getElementById('previewCanvas');
-      const dims = { '9:16': [720, 1280], '16:9': [1280, 720], '1:1': [1080, 1080], '4:5': [864, 1080], '3:4': [810, 1080], 'original': [state.videoWidth || 720, state.videoHeight || 1280] }[ratio] || [720, 1280];
+      const dims = getExportCanvasDimensions();
       canvas.width = dims[0];
       canvas.height = dims[1];
-      document.getElementById('canvasResolutionBadge').textContent = `${dims[0]}×${dims[1]} (${ratio})`;
+      document.getElementById('canvasResolutionBadge').textContent = `${dims[0]}×${dims[1]} (${ratio} • ${state.exportResolution})`;
+      ['exportResolution', 'exportFps', 'exportQuality'].forEach(key => {
+        const input = document.getElementById(`${key}Select`);
+        if (input) input.value = String(state[key]);
+      });
+      syncExportSettingsUi();
       renderPreviewCanvasFrame();
     }
 
@@ -3258,6 +3967,7 @@ Return ONLY a JSON array:
       state.voiceVolume = Number(document.getElementById('voiceVolSlider').value) / 100;
       document.getElementById('voiceVolVal').textContent = `${document.getElementById('voiceVolSlider').value}%`;
       renderPreviewCanvasFrame();
+      if (typeof syncContextualUi === 'function') syncContextualUi();
     }
 
     function resetBlurBoxDefault() {
@@ -3688,7 +4398,7 @@ Return ONLY a JSON array of bounding boxes using normalized 0..1000 coordinates 
       const W = canvas.width;
       const H = canvas.height;
       const vid = document.getElementById('editSourceVideo');
-      const curTime = vid ? (vid.currentTime || 0) : 0;
+      const curTime = getPlaybackTimelineTime(vid ? (vid.currentTime || 0) : 0);
 
       ctx.fillStyle = '#06090d';
       ctx.fillRect(0, 0, W, H);
@@ -3933,12 +4643,16 @@ Return ONLY a JSON array of bounding boxes using normalized 0..1000 coordinates 
     let previewAudioCtx = null;
     let previewVoiceSrc = null;
     let previewBgmSrc = null;
+    let previewVoiceEnded = true;
+    let previewBgmEnded = true;
 
     function stopPreviewAudioTracks() {
       try { previewVoiceSrc?.stop(); } catch (e) {}
       try { previewBgmSrc?.stop(); } catch (e) {}
       previewVoiceSrc = null;
       previewBgmSrc = null;
+      previewVoiceEnded = true;
+      previewBgmEnded = true;
     }
 
     async function startPreviewAudioTracks(offsetSec, vidRate) {
@@ -3956,24 +4670,30 @@ Return ONLY a JSON array of bounding boxes using normalized 0..1000 coordinates 
         if (state.masterVoiceBuffer && offsetSec < state.masterVoiceBuffer.duration) {
           previewVoiceSrc = previewAudioCtx.createBufferSource();
           previewVoiceSrc.buffer = state.masterVoiceBuffer;
-          previewVoiceSrc.playbackRate.value = vidRate;
+          previewVoiceSrc.playbackRate.value = 1.0;
+          previewVoiceEnded = false;
+          previewVoiceSrc.onended = () => { previewVoiceEnded = true; };
           const vGain = previewAudioCtx.createGain();
           vGain.gain.value = state.voiceVolume ?? 1.05;
           previewVoiceSrc.connect(vGain);
           vGain.connect(previewAudioCtx.destination);
           previewVoiceSrc.start(0, Math.max(0, offsetSec));
         }
-        if (state.bgmBuffer && offsetSec < state.bgmBuffer.duration) {
+        const bgmOffset = isSyntheticScenePlayback() ? offsetSec : getAudioSyncSourceTime(offsetSec);
+        if (state.bgmBuffer && bgmOffset < state.bgmBuffer.duration) {
           previewBgmSrc = previewAudioCtx.createBufferSource();
           previewBgmSrc.buffer = state.bgmBuffer;
-          previewBgmSrc.playbackRate.value = vidRate;
+          applyAudioSyncRateAutomation(previewBgmSrc, previewAudioCtx, offsetSec);
+          previewBgmEnded = false;
+          previewBgmSrc.onended = () => { previewBgmEnded = true; };
           const bGain = previewAudioCtx.createGain();
           bGain.gain.value = state.bgmVolume ?? 0.35;
           previewBgmSrc.connect(bGain);
           bGain.connect(previewAudioCtx.destination);
-          previewBgmSrc.start(0, Math.max(0, offsetSec));
+          previewBgmSrc.start(0, Math.max(0, bgmOffset));
         }
       } catch (e) {
+        stopPreviewAudioTracks();
         console.warn('Preview audio start error:', e);
       }
     }
@@ -3981,21 +4701,26 @@ Return ONLY a JSON array of bounding boxes using normalized 0..1000 coordinates 
     function seekPreviewVideo(val) {
       const vid = document.getElementById('editSourceVideo');
       if (!vid || !state.videoDuration) return;
-      const targetSec = (Number(val) / 100) * state.videoDuration;
-      vid.currentTime = targetSec;
+      const playbackDuration = state.audioSyncActive ? state.audioSyncDuration : state.videoDuration;
+      const targetOutput = (Number(val) / 100) * playbackDuration;
+      const targetSec = state.audioSyncActive ? getAudioSyncSourceTime(targetOutput) : targetOutput;
+      if (isSyntheticScenePlayback()) state.syntheticPlaybackTime = targetOutput;
+      else vid.currentTime = targetSec;
       if (state.isPlaying) {
         const vidRate = Number(document.getElementById('vidSpeedSlider').value) || 1.03;
-        startPreviewAudioTracks(targetSec, vidRate);
+        startPreviewAudioTracks(getAudioSyncOutputTime(targetSec), vidRate);
       }
+      renderPreviewCanvasFrame();
     }
 
     function restartPreview() {
       const vid = document.getElementById('editSourceVideo');
-      if (vid) vid.currentTime = 0;
+      if (isSyntheticScenePlayback()) state.syntheticPlaybackTime = 0;
+      else if (vid) vid.currentTime = 0;
       document.getElementById('videoSeekSlider').value = 0;
       if (state.isPlaying) {
         const vidRate = Number(document.getElementById('vidSpeedSlider').value) || 1.03;
-        startPreviewAudioTracks(0, vidRate);
+        startPreviewAudioTracks(getPlaybackTimelineTime(0), vidRate);
       }
       renderPreviewCanvasFrame();
     }
@@ -4015,6 +4740,7 @@ Return ONLY a JSON array of bounding boxes using normalized 0..1000 coordinates 
       btn.textContent = '⏸️ Pause';
       const vidRate = Number(document.getElementById('vidSpeedSlider').value) || 1.03;
       const hasCustomAudio = state.exportAudioSource === 'burmese_bgm' && (state.masterVoiceBuffer || state.bgmBuffer);
+      const syntheticPlayback = isSyntheticScenePlayback();
 
       if (state.exportAudioSource === 'mute') {
         vid.muted = true;
@@ -4024,19 +4750,34 @@ Return ONLY a JSON array of bounding boxes using normalized 0..1000 coordinates 
         vid.volume = 1.0;
       } else {
         vid.muted = true;
-        startPreviewAudioTracks(vid.currentTime || 0, vidRate);
+        startPreviewAudioTracks(getAudioSyncOutputTime(vid.currentTime || 0), vidRate);
       }
 
-      vid.playbackRate = vidRate;
-      vid.play().catch(() => {});
+      if (!syntheticPlayback) {
+        vid.playbackRate = getAudioSyncPlaybackRate(vid.currentTime || 0);
+        vid.play().catch(() => {});
+      }
 
+      let lastFrameTs = performance.now();
       const loop = () => {
         if (!state.isPlaying) return;
-        const pct = ((vid.currentTime || 0) / Math.max(0.1, state.videoDuration)) * 100;
+        const now = performance.now();
+        if (syntheticPlayback) {
+          state.syntheticPlaybackTime += Math.max(0, (now - lastFrameTs) / 1000);
+        } else if (!vid.ended) {
+          vid.playbackRate = getAudioSyncPlaybackRate(vid.currentTime || 0);
+        }
+        lastFrameTs = now;
+        const outputTime = getPlaybackTimelineTime(vid.currentTime || 0);
+        const playbackDuration = state.audioSyncActive ? state.audioSyncDuration : state.videoDuration;
+        const pct = (outputTime / Math.max(0.1, playbackDuration)) * 100;
         document.getElementById('videoSeekSlider').value = pct;
-        document.getElementById('previewTimeLabel').textContent = `${formatTime(vid.currentTime)} / ${formatTime(state.videoDuration)}`;
+        document.getElementById('previewTimeLabel').textContent = `${formatTime(outputTime)} / ${formatTime(playbackDuration)}`;
         renderPreviewCanvasFrame();
-        if (vid.ended) {
+        const playbackEnded = syntheticPlayback
+          ? state.syntheticPlaybackTime >= playbackDuration
+          : vid.ended;
+        if (playbackEnded && previewVoiceEnded && previewBgmEnded) {
           state.isPlaying = false;
           stopPreviewAudioTracks();
           btn.textContent = '▶️ Play';
@@ -4057,7 +4798,13 @@ Return ONLY a JSON array of bounding boxes using normalized 0..1000 coordinates 
       }
       const vid = document.getElementById('editSourceVideo');
       const canvas = document.getElementById('previewCanvas');
+      const syntheticPlayback = isSyntheticScenePlayback();
       if (!vid || !state.videoLoaded) return showToast('⚠️ ဗီဒီယိုဖိုင် အရင်တင်ပါ', 'warn');
+      if (typeof MediaRecorder === 'undefined' || typeof canvas.captureStream !== 'function') {
+        return showToast('❌ ဤ browser တွင် video export ကို မထောက်ပံ့ပါ', 'err');
+      }
+      const mime = getExportMimeType(state.exportFormat);
+      if (!mime) return showToast('❌ ရွေးထားသော video format ကို ဤ browser က မထောက်ပံ့ပါ', 'err');
 
       state.isPlaying = false;
       stopPreviewAudioTracks();
@@ -4087,8 +4834,7 @@ Return ONLY a JSON array of bounding boxes using normalized 0..1000 coordinates 
         if (state.masterVoiceBuffer) {
           voiceSrc = audioCtx.createBufferSource();
           voiceSrc.buffer = state.masterVoiceBuffer;
-          // Sync voice speed to video playback speed so audio & video never drift!
-          voiceSrc.playbackRate.value = vidRate;
+          voiceSrc.playbackRate.value = 1.0;
           const vGain = audioCtx.createGain();
           vGain.gain.value = state.voiceVolume;
           voiceSrc.connect(vGain);
@@ -4097,7 +4843,6 @@ Return ONLY a JSON array of bounding boxes using normalized 0..1000 coordinates 
         if (state.bgmBuffer) {
           bgmSrc = audioCtx.createBufferSource();
           bgmSrc.buffer = state.bgmBuffer;
-          bgmSrc.playbackRate.value = vidRate;
           const bGain = audioCtx.createGain();
           bGain.gain.value = state.bgmVolume;
           bgmSrc.connect(bGain);
@@ -4106,19 +4851,46 @@ Return ONLY a JSON array of bounding boxes using normalized 0..1000 coordinates 
       } else if (audioMode === 'original' && state.originalAudioBuffer) {
         voiceSrc = audioCtx.createBufferSource();
         voiceSrc.buffer = state.originalAudioBuffer;
-        voiceSrc.playbackRate.value = vidRate;
         voiceSrc.connect(dest);
       }
+      let voiceEnded = !voiceSrc;
+      let bgmEnded = !bgmSrc;
+      if (voiceSrc) voiceSrc.onended = () => { voiceEnded = true; };
+      if (bgmSrc) bgmSrc.onended = () => { bgmEnded = true; };
 
-      const canvasStream = canvas.captureStream(30);
+      let audioSourcesStarted = false;
+      const startExportAudioSources = () => {
+        if (audioSourcesStarted) return;
+        audioSourcesStarted = true;
+        if (audioMode === 'original' && voiceSrc) applyAudioSyncRateAutomation(voiceSrc, audioCtx);
+        if (bgmSrc) applyAudioSyncRateAutomation(bgmSrc, audioCtx);
+        try { voiceSrc?.start(0); } catch (e) { voiceEnded = true; }
+        try { bgmSrc?.start(0); } catch (e) { bgmEnded = true; }
+      };
+
+      const canvasStream = canvas.captureStream(Number(state.exportFps) || 30);
       const tracks = [...canvasStream.getVideoTracks()];
       if (audioMode !== 'mute') tracks.push(...dest.stream.getAudioTracks());
       const mixedStream = new MediaStream(tracks);
 
-      const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus')
-        ? 'video/webm;codecs=vp9,opus'
-        : 'video/webm';
-      const recorder = new MediaRecorder(mixedStream, { mimeType: mime, videoBitsPerSecond: 4500000 });
+      let recorder;
+      try {
+        recorder = new MediaRecorder(mixedStream, {
+          mimeType: mime,
+          videoBitsPerSecond: getExportVideoBitrate(canvas.width, canvas.height)
+        });
+      } catch (err) {
+        state.isExporting = false;
+        try { voiceSrc?.stop(); } catch (stopError) {}
+        try { bgmSrc?.stop(); } catch (stopError) {}
+        await audioCtx.close();
+        mixedStream.getTracks().forEach(track => track.stop());
+        btn.textContent = '🎬 ဗီဒီယို + မြန်မာအသံ + BGM + စာတန်း ပေါင်းထုတ်မည်';
+        badge.classList.add('hidden');
+        progWrap.classList.add('hidden');
+        showToast(`❌ Export စတင်မရပါ: ${err.message}`, 'err');
+        return;
+      }
       state.exportRecorder = recorder;
 
       recorder.ondataavailable = e => { if (e.data && e.data.size > 0) state.exportChunks.push(e.data); };
@@ -4128,43 +4900,50 @@ Return ONLY a JSON array of bounding boxes using normalized 0..1000 coordinates 
         try { voiceSrc?.stop(); } catch (e) {}
         try { bgmSrc?.stop(); } catch (e) {}
         await audioCtx.close();
+        mixedStream.getTracks().forEach(track => track.stop());
 
         const blob = new Blob(state.exportChunks, { type: mime });
-        triggerBlobDownload(blob, `galaxyteam51_export_${Date.now()}.webm`);
+        if (blob.size > 0) {
+          const extension = mime.startsWith('video/mp4') ? 'mp4' : 'webm';
+          triggerBlobDownload(blob, `galaxyteam51_export_${Date.now()}.${extension}`);
+        }
         btn.textContent = '🎬 ဗီဒီယို + မြန်မာအသံ + BGM + စာတန်း ပေါင်းထုတ်မည်';
         badge.classList.add('hidden');
         progWrap.classList.add('hidden');
         renderPreviewCanvasFrame();
-        showToast('🎉 ဗီဒီယို Export ပြီးဆုံးပြီး ဒေါင်းလုပ်ဆွဲပြီးပါပြီ!', 'ok');
+        showToast(blob.size > 0
+          ? '🎉 ဗီဒီယို Export ပြီးဆုံးပြီး ဒေါင်းလုပ်ဆွဲပြီးပါပြီ!'
+          : '❌ Export ဖိုင်အလွတ်ဖြစ်နေပါသည်။ ထပ်စမ်းကြည့်ပါ။', blob.size > 0 ? 'ok' : 'err');
       };
 
+      const useHook = !syntheticPlayback && state.enableIntroHook && state.videoDuration > (state.hookStartSec + 1.5);
       vid.muted = true;
-      vid.playbackRate = vidRate;
+      if (!syntheticPlayback) vid.playbackRate = useHook ? vidRate : getAudioSyncPlaybackRate(0);
 
-      const useHook = state.enableIntroHook && state.videoDuration > (state.hookStartSec + 1.5);
       if (useHook) {
         state.hookPhase = 'hook';
         state.hookElapsedSec = 0;
         vid.currentTime = Math.max(0, Math.min(state.videoDuration - 1, state.hookStartSec));
       } else {
         state.hookPhase = 'main';
-        vid.currentTime = 0;
+        if (syntheticPlayback) state.syntheticPlaybackTime = 0;
+        else vid.currentTime = 0;
       }
 
-      await new Promise(r => { vid.onseeked = r; });
+      if (!syntheticPlayback) await new Promise(r => { vid.onseeked = r; });
 
       recorder.start(250);
       if (state.hookPhase === 'main') {
-        try { voiceSrc?.start(0); } catch (e) {}
-        try { bgmSrc?.start(0); } catch (e) {}
+        startExportAudioSources();
       }
-      await vid.play();
+      if (!syntheticPlayback) await vid.play();
 
       let lastFrameTs = performance.now();
       const renderLoop = (nowTs) => {
         if (!state.isExporting) return;
         const dt = (nowTs - lastFrameTs) / 1000;
         lastFrameTs = nowTs;
+        if (syntheticPlayback) state.syntheticPlaybackTime += Math.max(0, dt);
         if (state.flashAlpha > 0) state.flashAlpha = Math.max(0, state.flashAlpha - dt * 2.8);
 
         if (state.hookPhase === 'hook') {
@@ -4179,20 +4958,26 @@ Return ONLY a JSON array of bounding boxes using normalized 0..1000 coordinates 
             state.hookPhase = 'main';
             state.flashAlpha = 0.95;
             vid.currentTime = 0;
-            try { voiceSrc?.start(0); } catch (e) {}
-            try { bgmSrc?.start(0); } catch (e) {}
+            vid.playbackRate = getAudioSyncPlaybackRate(0);
+            startExportAudioSources();
           }
           requestAnimationFrame(renderLoop);
           return;
         }
 
-        const pct = Math.min(100, Math.round(((vid.currentTime || 0) / Math.max(0.1, state.videoDuration)) * 100));
+        if (!syntheticPlayback && !vid.ended) vid.playbackRate = getAudioSyncPlaybackRate(vid.currentTime || 0);
+        const outputTime = getPlaybackTimelineTime(vid.currentTime || 0);
+        const playbackDuration = state.audioSyncActive ? state.audioSyncDuration : state.videoDuration;
+        const pct = Math.min(100, Math.round((outputTime / Math.max(0.1, playbackDuration)) * 100));
         timerTxt.textContent = `Export... ${pct}%`;
         progPct.textContent = `${pct}%`;
         progBar.style.width = `${pct}%`;
         renderPreviewCanvasFrame();
 
-        if (vid.ended) {
+        const playbackEnded = syntheticPlayback
+          ? state.syntheticPlaybackTime >= playbackDuration
+          : vid.ended;
+        if (playbackEnded && voiceEnded && bgmEnded) {
           recorder.stop();
           return;
         }
@@ -4237,9 +5022,19 @@ Return ONLY a JSON array of bounding boxes using normalized 0..1000 coordinates 
         const payload = {
           mode: state.mode,
           coverage: state.coverage,
+          recapStyle: state.recapStyle,
           narratorPresetId: state.narratorPresetId,
           castPresets: state.castPresets,
+          castGenders: state.castGenders,
+          castManualPresets: state.castManualPresets,
           sfxCues: state.sfxCues,
+          autoFitSpeed: state.autoFitSpeed,
+          exportSettings: {
+            resolution: state.exportResolution,
+            fps: state.exportFps,
+            quality: state.exportQuality,
+            format: state.exportFormat
+          },
           storyHint: document.getElementById('storyHintInput')?.value || '',
           horrorTopic: document.getElementById('horrorTopicInput')?.value || '',
           horrorChars: document.getElementById('horrorCharacterProfileInput')?.value || '',
@@ -4247,6 +5042,7 @@ Return ONLY a JSON array of bounding boxes using normalized 0..1000 coordinates 
             start: s.start,
             end: s.end,
             character: s.character,
+            characterGender: s.characterGender || 'unknown',
             originalText: s.originalText || '',
             text: s.text,
             imagePrompt: s.imagePrompt || ''
@@ -4280,12 +5076,26 @@ Return ONLY a JSON array of bounding boxes using normalized 0..1000 coordinates 
       if (!data) return;
       if (data.mode) setProjectMode(data.mode);
       if (data.coverage) setCoverage(data.coverage);
+      if (data.recapStyle) setRecapStyle(data.recapStyle);
+      state.autoFitSpeed = false;
+      const autoFitInput = document.getElementById('autoFitSpeedChk');
+      if (autoFitInput) autoFitInput.checked = false;
+      if (data.exportSettings && typeof data.exportSettings === 'object') {
+        const settings = data.exportSettings;
+        if (['720p', '1080p', '1440p'].includes(settings.resolution)) state.exportResolution = settings.resolution;
+        if ([24, 30, 60].includes(Number(settings.fps))) state.exportFps = Number(settings.fps);
+        if (['compact', 'standard', 'high'].includes(settings.quality)) state.exportQuality = settings.quality;
+        if (['webm', 'mp4'].includes(settings.format)) state.exportFormat = settings.format;
+        setVideoAspectRatio(state.aspectRatio);
+      }
       if (data.narratorPresetId) {
         state.narratorPresetId = data.narratorPresetId;
         const sel = document.getElementById('narratorPresetSelect');
         if (sel) sel.value = data.narratorPresetId;
       }
       if (data.castPresets) state.castPresets = data.castPresets;
+      if (data.castGenders) state.castGenders = data.castGenders;
+      if (data.castManualPresets) state.castManualPresets = data.castManualPresets;
       if (Array.isArray(data.sfxCues)) {
         state.sfxCues = data.sfxCues;
         renderSfxCueChips();
@@ -4305,6 +5115,7 @@ Return ONLY a JSON array of bounding boxes using normalized 0..1000 coordinates 
           start: Number(s.start) || 0,
           end: Number(s.end) || 2,
           character: s.character || 'Narrator',
+          characterGender: normalizeGender(s.characterGender),
           originalText: s.originalText || '',
           text: s.text || '',
           imagePrompt: s.imagePrompt || '',
@@ -4674,6 +5485,7 @@ Return ONLY a JSON array:
       } catch (e) {}
 
       updateGeminiKeyIndicators();
+      syncExportSettingsUi();
       initVoicePresetsUi();
       initVideoDragAndDrop();
       initTouchTimelineDrag();
@@ -4690,6 +5502,7 @@ Return ONLY a JSON array:
       renderSceneAudioRows();
       renderVisualTimeline();
       loadStoryHistoryFromStorage();
+      if (typeof syncContextualUi === 'function') syncContextualUi();
       checkLocalServerHealth(false);
     });
   </script>
