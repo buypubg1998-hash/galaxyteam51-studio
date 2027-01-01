@@ -53,6 +53,30 @@ async def serve_index():
     return {"status": "ok", "app": "galaxyteam51-studio"}
 
 
+@app.get("/manifest.json")
+async def serve_pwa_manifest():
+    return FileResponse("manifest.json", media_type="application/manifest+json")
+
+
+@app.get("/service-worker.js")
+async def serve_service_worker():
+    return FileResponse(
+        "service-worker.js",
+        media_type="application/javascript",
+        headers={"Cache-Control": "no-cache"},
+    )
+
+
+@app.get("/icon-192.png")
+async def serve_pwa_icon_192():
+    return FileResponse("icon-192.png", media_type="image/png")
+
+
+@app.get("/icon-512.png")
+async def serve_pwa_icon_512():
+    return FileResponse("icon-512.png", media_type="image/png")
+
+
 @app.post("/tts")
 async def generate_tts(
     text: str = Form(...),

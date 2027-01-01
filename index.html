@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0f1419" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Galaxy 51" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
   <title>galaxyteam51 — AI Studio Pro v2.4 (Polished Edition)</title>
   <script>
     window.openWelcomeLauncher = function () {
@@ -4648,6 +4651,13 @@ Return ONLY a JSON array:
 
     /* INITIALIZATION */
     window.addEventListener('DOMContentLoaded', () => {
+      if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+        navigator.serviceWorker.register('./service-worker.js').catch(err => {
+          console.error('PWA service worker registration failed:', err);
+          showToast('⚠️ PWA Offline Cache ဖွင့်မရပါ', 'warn');
+        });
+      }
+
       try {
         const savedSrv = localStorage.getItem(STORAGE_KEY_SERVER);
         if (savedSrv && !savedSrv.includes('0.0.0.0')) {
