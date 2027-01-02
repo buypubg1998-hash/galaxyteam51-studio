@@ -105,16 +105,9 @@ def _gemini_response_from_openai(response_data: dict) -> dict:
 @app.post("/ai/generate")
 async def generate_ai(request: AiGenerateRequest):
     api_key = request.api_key.strip() or os.getenv("OPENAI_API_KEY", "").strip()
-    if api_key.startswith("AIza"):
-        provider = "Google Gemini"
-        url = (
-            "https://generativelanguage.googleapis.com/v1beta/models/"
-            f"{urllib.parse.quote(request.model, safe='')}:generateContent"
-            f"?key={urllib.parse.quote(api_key, safe='')}"
-        )
-        body = request.payload
-        headers = {"Content-Type": "application/json"}
-    elif api_key.startswith("sk-"):
+    if not api_key:
+        raise HTTPException(status_code=400, detail="API key is required")
+    if api_key.startswith("sk-"):
         provider = "Agent Router"
         base_url = (os.getenv("OPENAI_BASE_URL") or DEFAULT_OPENAI_BASE_URL).strip().rstrip("/")
         if request.payload.get("generationConfig", {}).get("responseModalities") == ["AUDIO"]:
@@ -140,7 +133,14 @@ async def generate_ai(request: AiGenerateRequest):
             "Authorization": f"Bearer {api_key}",
         }
     else:
-        raise HTTPException(status_code=400, detail="API key must start with AIza or sk-")
+        provider = "Google Gemini"
+        url = (
+            "https://generativelanguage.googleapis.com/v1beta/models/"
+            f"{urllib.parse.quote(request.model, safe='')}:generateContent"
+            f"?key={urllib.parse.quote(api_key, safe='')}"
+        )
+        body = request.payload
+        headers = {"Content-Type": "application/json"}
 
     model_label = body.get("model", request.model) if isinstance(body, dict) else request.model
     print(f"[AI Provider] {provider} request; model={model_label}")

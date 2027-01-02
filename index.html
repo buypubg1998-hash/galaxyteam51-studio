@@ -1006,9 +1006,9 @@
           <h2 class="text-sm sm:text-base font-bold text-white">🔑 AI API Key (ဇာတ်ညွှန်းထုတ်ခြင်း &amp; စာတန်းဖျောက်ခြင်း)</h2>
           <span id="geminiKeyStatusBadge" class="text-xs font-semibold text-amber-300 bg-amber-500/10 px-3 py-1 rounded-full border border-amber-500/30">⚠️ Key ထည့်ရန် လိုအပ်သည်</span>
         </div>
-        <p class="text-xs text-slate-400">`AIza...` ဖြင့်စသော Key သည် Google Gemini၊ `sk-...` ဖြင့်စသော Key သည် Agent Router (`https://agentrouter.org/v1`) ကို အလိုအလျောက်သုံးပါမည်။ Agent Router အတွက် ပုံမှန် model သည် `deepseek-v4.1-flash` ဖြစ်ပြီး `OPENAI_MODEL` ဖြင့် ပြောင်းနိုင်ပါသည်။ လိုအပ်ပါက server Environment တွင် `OPENAI_API_KEY` နှင့် `OPENAI_BASE_URL` (default: `https://agentrouter.org/v1`) သတ်မှတ်နိုင်ပါသည်။ Browser key ကို ဤစက်တွင်းတွင် သိမ်းထားပါမည်။</p>
+        <p class="text-xs text-slate-400">`sk-...` ဖြင့်စသော Key သည် Agent Router (`https://agentrouter.org/v1`)၊ အခြား Key များသည် Google Gemini ကို အလိုအလျောက်သုံးပါမည် (Gemini key အများစုသည် `AIza...` ဖြင့်စပါသည်)။ Agent Router အတွက် ပုံမှန် model သည် `deepseek-v4.1-flash` ဖြစ်ပြီး `OPENAI_MODEL` ဖြင့် ပြောင်းနိုင်ပါသည်။ လိုအပ်ပါက server Environment တွင် `OPENAI_API_KEY` နှင့် `OPENAI_BASE_URL` (default: `https://agentrouter.org/v1`) သတ်မှတ်နိုင်ပါသည်။ Browser key ကို ဤစက်တွင်းတွင် သိမ်းထားပါမည်။</p>
         <div class="flex flex-col sm:flex-row gap-2.5">
-          <input id="geminiApiKeyInput" type="password" placeholder="AIza... (သို့) sk-... API Key ထည့်ပါ" onchange="saveGeminiApiKey(this.value)" oninput="saveGeminiApiKey(this.value)" class="flex-1 bg-[#11171f] border border-[#2c3947] focus:border-emerald-500 rounded-xl px-4 py-3 text-xs sm:text-sm font-mono text-white outline-none" />
+          <input id="geminiApiKeyInput" type="password" placeholder="Google Gemini သို့မဟုတ် sk-... API Key ထည့်ပါ" onchange="saveGeminiApiKey(this.value)" oninput="saveGeminiApiKey(this.value)" class="flex-1 bg-[#11171f] border border-[#2c3947] focus:border-emerald-500 rounded-xl px-4 py-3 text-xs sm:text-sm font-mono text-white outline-none" />
           <button type="button" onclick="testGeminiApiKey()" class="px-5 py-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs sm:text-sm font-extrabold">🔌 Key စစ်ဆေးမည်</button>
         </div>
       </div>
@@ -1424,17 +1424,15 @@
 
     function getActiveApiProvider(key = getActiveGeminiApiKey()) {
       if (!key) return state.serverApiProvider;
-      if (key.startsWith('AIza')) return 'gemini';
-      if (key.startsWith('sk-')) return 'agent_router';
-      return 'none';
+      return key.startsWith('sk-') ? 'agent_router' : 'gemini';
     }
 
     function ensureGeminiKeyOrPrompt() {
       if (getActiveGeminiApiKey() || state.serverApiProvider !== 'none') return true;
       openModal(
         '🔑 AI API Key ထည့်သွင်းရန် လိုအပ်ပါသည်',
-        `<p class="text-xs text-slate-300">Google Gemini အတွက် <b>AIza...</b> သို့မဟုတ် Agent Router အတွက် <b>sk-...</b> API Key ထည့်ပါ။</p>
-         <input id="quickModalGeminiKeyInp" type="password" placeholder="AIza... သို့မဟုတ် sk-..." class="w-full bg-[#11171f] border border-emerald-500/50 rounded-xl px-3.5 py-2.5 text-xs font-mono text-white outline-none" />`,
+        `<p class="text-xs text-slate-300">Google Gemini API Key (အများစုသည် <b>AIza...</b> ဖြင့်စသည်) သို့မဟုတ် Agent Router အတွက် <b>sk-...</b> API Key ထည့်ပါ။</p>
+         <input id="quickModalGeminiKeyInp" type="password" placeholder="Google Gemini သို့မဟုတ် sk-... API Key" class="w-full bg-[#11171f] border border-emerald-500/50 rounded-xl px-3.5 py-2.5 text-xs font-mono text-white outline-none" />`,
         `<button type="button" onclick="closeModal()" class="px-3.5 py-2 rounded-xl bg-[#1e2733] text-slate-300 text-xs font-bold">ပိတ်မည်</button>
          <button type="button" onclick="saveQuickModalGeminiKey()" class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-extrabold">💾 သိမ်းပြီး ဆက်လုပ်မည်</button>`
       );
@@ -1468,9 +1466,6 @@
       if (!activeKey && provider === 'none') {
         ensureGeminiKeyOrPrompt();
         throw new Error('AI API Key မထည့်ရသေးပါ');
-      }
-      if (provider === 'none') {
-        throw new Error('API Key သည် AIza သို့မဟုတ် sk- ဖြင့် စရပါမည်');
       }
       if (provider === 'agent_router' && payload?.generationConfig?.responseModalities?.includes('AUDIO')) {
         throw new Error('Agent Router သည် Gemini အသံထုတ်လုပ်မှုကို မပံ့ပိုးပါ — Gemini API Key သို့မဟုတ် အခြား Voice Engine ကိုရွေးပါ');
